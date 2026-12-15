@@ -128,6 +128,7 @@
     e.preventDefault(); e.stopPropagation();
     selectEl(e.target);
     setPicking(false);
+    setMsg('已选中，改完点「应用」；文字模式不会动子标签以外的东西。');
   },true);
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){ setPicking(false); panel.classList.remove('on'); }
