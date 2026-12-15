@@ -1,0 +1,36 @@
+name: brighten maker label
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/trigger-credit5.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html'); s=p.read_text(encoding='utf-8')
+          a='.brand .maker{display:none;font-style:normal;font-family:var(--mono);font-size:8px;line-height:1.2;color:#68747b;letter-spacing:.5px;}'
+          b='.brand .maker{display:none;font-style:normal;font-family:var(--mono);font-size:9px;line-height:1.2;color:#96a3a9;letter-spacing:.5px;}'
+          if a in s:
+              s=s.replace(a,b,1)
+          elif b not in s:
+              raise SystemExit('maker css missing')
+          p.write_text(s,encoding='utf-8')
+          print('brightened', len(s))
+          PY
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore: brighten maker label" || true
+          git push
