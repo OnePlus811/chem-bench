@@ -52,6 +52,7 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px
   box-shadow:0 0 10px rgba(47,214,192,.7);}
 .brand b{font-size:14px;font-weight:600;letter-spacing:.4px;}
 .brand small{display:block;font-family:var(--mono);font-size:9px;color:var(--dim2);letter-spacing:1.6px;}
+.brand .maker{display:none;font-style:normal;font-family:var(--mono);font-size:8px;line-height:1.2;color:#68747b;letter-spacing:.5px;}
 .tabs{display:flex;gap:3px;background:rgba(255,255,255,.04);padding:3px;border-radius:10px;border:1px solid var(--line2);}
 .tabs button{font-family:var(--sans);font-size:12.5px;color:var(--dim);background:none;border:0;padding:6px 13px;
   border-radius:7px;cursor:pointer;transition:.18s;white-space:nowrap;}
@@ -296,6 +297,7 @@ html[data-theme="light"] .toolArt{filter:drop-shadow(0 2px 2px rgba(20,50,70,.25
   header{height:50px;gap:6px;padding:0 8px;overflow:hidden;}
   .brand b{font-size:12px;letter-spacing:0;}
   .brand small{display:none;}
+  .brand .maker{display:block;}
   .logo{width:24px;height:24px;}
   .tabs button{padding:5px 8px;font-size:11px;}
   .perf,.stats{display:none;}
@@ -1135,7 +1137,7 @@ body.lite #shelf .fml{display:none!important;}
 <header>
 <div class="brand">
 <div class="logo"><i></i></div>
-<div><b>CHEM BENCH</b><small>无机化学工作台 · 长风正当时制作</small></div>
+<div><b>CHEM BENCH</b><small>无机化学工作台 · 长风正当时制作</small><i class="maker">长风正当时制作</i></div>
 </div>
 <div class="tabs">
 <button class="on" data-screen="bench">实验台</button>
