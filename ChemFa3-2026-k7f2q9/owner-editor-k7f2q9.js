@@ -67,11 +67,12 @@
     var simple=function(x){ return /^[A-Za-z_][A-Za-z0-9_-]*$/.test(x); };
     var seg=[], cur=el;
     while(cur&&cur.nodeType===1&&cur!==document.body){
-      if(cur.id&&simple(cur.id)){ seg.unshift('#'+cur.id); break; }
+      if(cur.id&&simple(cur.id)){ seg.unshift('#'+cur.id); } else {
       var tag=cur.tagName.toLowerCase();
       var i=1, sib=cur;
       while((sib=sib.previousElementSibling)){ if(sib.tagName===cur.tagName) i++; }
       seg.unshift(tag+':nth-of-type('+i+')');
+      }
       cur=cur.parentElement;
     }
     return 'body > '+seg.join(' > ');
@@ -135,7 +136,10 @@
     b.onclick=function(){ setMode(b.dataset.m); };
   });
 
-  function findEl(path){ try{ return document.querySelector(path); }catch(e){ return null; } }
+  function findEl(path){
+    try{ return document.querySelector(path) || document.querySelector(String(path).replace(/^body > /,'')); }
+    catch(e){ return null; }
+  }
 
   function applyPatch(p, quiet){
     var el=findEl(p.p);
