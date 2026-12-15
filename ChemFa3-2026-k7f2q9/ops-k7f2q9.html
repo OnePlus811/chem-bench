@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#070b10">
+<title>CHEM BENCH · 后台验证</title>
+<style>
+:root{--bg:#070b10;--panel:#10171d;--line:#25333b;--txt:#d8d4ca;--dim:#7f8a90;--acc:#7fa3bb}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center}
+.box{width:min(360px,92vw);border:1px solid var(--line);background:var(--panel);padding:22px}
+h1{margin:0 0 6px;font-size:14px;letter-spacing:2px;color:#e6e1d6;font-weight:600}
+p{margin:0 0 16px;color:var(--dim);font-size:11px;line-height:1.8}
+input{width:100%;height:38px;background:#0c1317;border:1px solid #2f3e47;border-radius:2px;color:#e6e1d6;padding:0 10px;font:12px ui-monospace,Consolas,monospace;outline:none}
+input:focus{border-color:var(--acc)}
+button{width:100%;height:38px;margin-top:10px;background:#1b2831;border:1px solid #3b4f5c;border-radius:2px;color:#dbe7ee;font:12px system-ui;cursor:pointer}
+button:hover{border-color:var(--acc)}
+.e{min-height:18px;margin-top:10px;color:#e08b8b;font-size:11px}
+.f{margin-top:14px;color:#5f6b72;font-size:10.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>OPS CONTROL</h1>
+  <p>第三道口令。通过后才会装载后台控制台。</p>
+  <input id="oPwd" type="password" placeholder="后台口令" autocomplete="off" spellcheck="false">
+  <button id="oGo">装载</button>
+  <div class="e" id="oErr"></div>
+  <div class="f">页面源码里没有后台密钥和功能代码；密文只在验证后取回。</div>
+</div>
+<script>
+(function(){
+  var U=atob('aHR0cHM6Ly95aGVnbXJwemJsb2xiaG1ucWRjaC5zdXBhYmFzZS5jbw==');
+  var PUB=atob('c2JfcHVibGlzaGFibGVfT1VnMTVDeE1TRnhid3JLM19JS0ZOQV9KZE5PWjhVSg==');
+  var ID=292;
+  var enc=new TextEncoder(), dec=new TextDecoder();
+  function b64(s){var a=atob(s),u=new Uint8Array(a.length);for(var i=0;i<u.length;i++)u[i]=a.charCodeAt(i);return u;}
+  async function openPage(pass){
+    var r=await fetch(U+'/rest/v1/builds?id=eq.'+ID+'&select=body',{headers:{apikey:PUB,Authorization:'Bearer '+PUB}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var rows=await r.json();
+    var encHtml=String((rows[0]||{}).body||'');
+    var m=encHtml.match(/const DATA=(\{[\s\S]*?\});/);
+    if(!m) throw new Error('cipher');
+    var DATA=Function('return ('+m[1]+')')();
+    var keyMat=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(DATA.salt),iterations:DATA.iter,hash:'SHA-256'},keyMat,{name:'AES-GCM',length:256},false,['decrypt']);
+    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(DATA.iv)},key,b64(DATA.ct));
+    return dec.decode(plain);
+  }
+  var p=document.getElementById('oPwd'), e=document.getElementById('oErr'), go=document.getElementById('oGo');
+  async function run(){
+    if(go.disabled) return; go.disabled=true; e.textContent='';
+    try{
+      var html=await openPage(p.value);
+      if(!/<!DOCTYPE/i.test(html)||!/<\/html>/i.test(html)) throw new Error('content');
+      try{sessionStorage.setItem('cb.own','1');sessionStorage.setItem('cb.adm','1');}catch(_){}
+      document.open(); document.write(html); document.close();
+    }catch(err){
+      e.textContent='口令不对，或页面损坏'; p.value=''; p.focus(); go.disabled=false;
+    }
+  }
+  go.addEventListener('click',run);
+  p.addEventListener('keydown',function(ev){if(ev.key==='Enter')run();});
+})();
+</script>
+</body>
+</html>
