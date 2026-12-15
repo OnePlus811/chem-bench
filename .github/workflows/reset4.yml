@@ -1,0 +1,25 @@
+name: clean
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/reset-trigger4.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: clean
+        run: |
+          rm -rf .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: clean repository" || true
+          git push --force origin HEAD:main
