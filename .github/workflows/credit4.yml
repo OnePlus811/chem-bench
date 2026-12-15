@@ -1,0 +1,42 @@
+name: add mobile maker credit
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/trigger-credit4.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html'); s=p.read_text(encoding='utf-8')
+          base='.brand small{display:block;font-family:var(--mono);font-size:9px;color:var(--dim2);letter-spacing:1.6px;}'
+          if '.brand .maker' not in s:
+              if base not in s: raise SystemExit('brand css anchor missing')
+              s=s.replace(base,base+'\n.brand .maker{display:none;font-style:normal;font-family:var(--mono);font-size:8px;line-height:1.2;color:#68747b;letter-spacing:.5px;}',1)
+          if '.brand .maker{display:block}' not in s:
+              a='  .brand small{display:none;}\n  .logo{width:24px;height:24px;}'
+              if a not in s: raise SystemExit('mobile css anchor missing')
+              s=s.replace(a,'  .brand small{display:none;}\n  .brand .maker{display:block;}\n  .logo{width:24px;height:24px;}',1)
+          if '<i class="maker">' not in s:
+              a='<b>CHEM BENCH</b><small>无机化学工作台 · 长风正当时制作</small>'
+              if a not in s: raise SystemExit('markup anchor missing')
+              s=s.replace(a,a+'<i class="maker">长风正当时制作</i>',1)
+          p.write_text(s,encoding='utf-8')
+          print('maker ok', len(s))
+          PY
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore: add mobile maker credit" || true
+          git push
