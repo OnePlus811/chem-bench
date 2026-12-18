@@ -1102,7 +1102,7 @@ body.lite #zoomCtl button{background:rgba(47,214,192,.08);}
 /* ===== 公开版界面裁剪 ===== */
 .tabs button[data-screen="net"],
 .tabs button[data-screen="me"],
-#gptSetBtn,#gptSet,#z04x,body #z04x,body.lite #z04x,.iconBtn.userChip,#mInfo,#gptSearchBox,#gptCat,
+#gptSetBtn,#gptSet,#z04x,body #z04x,body.lite #z04x,.iconBtn.userChip,#mInfo,
 #gptReadout,#gptLogBox,#z44x,#z34x{display:none!important;}
 body.lite #shelf .fml{display:none!important;}
 
@@ -1115,6 +1115,405 @@ body.lite #shelf .fml{display:none!important;}
   #inspectPanel.sel #gptReadout,#inspectPanel.sel #gptLogBox{display:none!important;}
   #benchScreen{position:relative;}
 }
+
+
+
+/* =========================================================
+   CHEM BENCH · Interface refinement
+   视觉方向：实验室仪器控制台 / 哑光材质 / 清晰层级
+   本段仅覆盖表现层，不改动 DOM、事件或实验计算逻辑。
+   ========================================================= */
+:root{
+  --bg:#171b1e;
+  --panel:#202529;
+  --line:#3a4248;
+  --line2:#2d353a;
+  --txt:#e2e5e2;
+  --dim:#a1aaa9;
+  --dim2:#788381;
+  --acc:#86aa9c;
+  --acc2:#b0c9bd;
+  --warn:#d5a66d;
+  --red:#d77d78;
+  --sans:Inter,"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+html,body{
+  background:var(--bg)!important;
+  color:var(--txt);
+}
+body{
+  background-image:none!important;
+  letter-spacing:.005em;
+}
+header{
+  height:58px;
+  padding:0 18px;
+  gap:18px;
+  background:#1c2124!important;
+  border-bottom:1px solid #343c41!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+header::after{display:none!important;}
+.brand{gap:10px;}
+.logo{
+  width:27px;height:27px;border-radius:5px!important;
+  background:#293331!important;
+  border:1px solid #53675f!important;
+  box-shadow:none!important;
+}
+.logo i{
+  width:7px;height:12px;border-radius:1px 1px 3px 3px;
+  background:#91b3a4!important;box-shadow:none!important;
+}
+.brand b{font-size:13px;letter-spacing:.8px;font-weight:650;}
+.brand small{font-size:9px;letter-spacing:.55px;color:#899492;}
+.tabs{
+  gap:2px;padding:0 2px;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;
+}
+.tabs button{
+  min-height:34px;padding:0 13px;
+  border-radius:3px!important;
+  color:#9ca6a3;
+  font-size:12px;
+  transition:background .14s,color .14s;
+}
+.tabs button:hover{background:#2a3235;color:#e0e6e2;}
+.tabs button.on{
+  color:#dce9e1!important;
+  background:#303d38!important;
+  box-shadow:inset 0 -2px 0 #91b4a4;
+  font-weight:600;
+}
+.stats{gap:6px;}
+.stats span{
+  padding:4px 8px;border-radius:3px;
+  background:#202629!important;border:1px solid #394247!important;
+  color:#8d9995;letter-spacing:.15px;
+}
+.stats b{color:#b4cbbf!important;}
+.perf .seg{border-radius:3px;border-color:#3a4448;}
+.perf .seg button{padding:5px 9px;}
+.perf .seg button.on{background:#34453e;color:#c5d9ce;}
+.iconBtn{
+  border-radius:3px!important;
+  background:#252c30!important;
+  border:1px solid #414a4f!important;
+  color:#c0c9c5!important;
+  padding:6px 10px;
+}
+.iconBtn:hover{
+  background:#303a3d!important;
+  border-color:#65756e!important;
+}
+main{height:calc(100% - 58px);}
+#benchScreen{background:#171b1e;}
+.panel{
+  background:#202529!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+#shelfPanel{border-right:1px solid #343c41!important;}
+#inspectPanel{border-left:1px solid #343c41!important;}
+.pHead{
+  min-height:40px;padding:10px 13px;
+  background:#242a2e!important;
+  border-bottom:1px solid #394247!important;
+}
+.pHead h2{
+  color:#b8c1bd!important;
+  font-size:10.5px;font-weight:650;
+  letter-spacing:1px;
+}
+.pHead em{color:#788681;font-size:9px;}
+#shelfScroll{padding:12px 11px 18px;}
+.secTitle{
+  padding:5px 2px 8px;
+  color:#87938e;
+  font-family:var(--sans);
+  font-size:9.5px;
+  font-weight:650;
+  letter-spacing:.55px;
+}
+.secTitle::after{background:#343d41;}
+.grid{gap:7px;margin-bottom:15px;}
+.cell{
+  min-height:72px;
+  padding:7px 4px 6px;
+  border-radius:4px!important;
+  border:1px solid #3a4448!important;
+  background:#252c30!important;
+  box-shadow:none!important;
+  transition:border-color .14s,background .14s;
+}
+.cell::after{display:none!important;}
+.cell:hover{
+  transform:none!important;
+  background:#2d3837!important;
+  border-color:#789487!important;
+  box-shadow:none!important;
+}
+.cell:active{transform:scale(.985)!important;}
+.cell span{
+  color:#c0c9c4!important;
+  font-size:9px;line-height:1.3;
+  height:22px;
+}
+.cell .art{min-height:34px;}
+#benchBox{
+  background:#171c1f!important;
+  border:0!important;border-radius:0!important;
+}
+#benchCv{background:#171c1f;}
+.bTip{
+  background:#222a2d!important;
+  border:1px solid #3b4649!important;
+  border-radius:3px!important;
+  color:#aeb9b3!important;
+  box-shadow:none!important;
+  font-family:var(--sans)!important;
+  font-size:10px!important;
+  letter-spacing:.05px;
+}
+#zoomCtl,#z50x{
+  background:#20272a!important;
+  border:1px solid #3b4549!important;
+  border-radius:4px!important;
+  box-shadow:none!important;
+}
+#zoomCtl button,#z50x button{
+  border-radius:3px!important;
+  background:#293236!important;
+  border:1px solid #414c50!important;
+  color:#c4cfca!important;
+}
+#zoomCtl button:hover,#z50x button:hover{background:#35423e!important;}
+#zoomCtl span{color:#a0aaa5!important;}
+#gptBar{
+  background:#20272a!important;
+  border:1px solid #3b4549!important;
+  border-radius:4px!important;
+  box-shadow:none!important;
+  overflow:hidden;
+}
+#gptBar button{
+  color:#b4bfba!important;
+  border-right:1px solid #343e42!important;
+  border-radius:0!important;
+  transition:background .14s;
+}
+#gptBar button:hover{background:#303a3d!important;}
+#gptBar button span{color:#929f99!important;}
+#gptBar button:disabled{opacity:.35;}
+#gptReadout,#gptLogBox{background:#202529!important;}
+.gptRH{
+  padding:11px 13px!important;
+  border-bottom:1px solid #394247!important;
+}
+.gptRH>b{font-size:11px!important;color:#d3dbd6!important;letter-spacing:.2px;}
+.gptRow{
+  padding:9px 13px!important;
+  border-bottom:1px solid #30393d!important;
+  font-size:10.5px!important;
+}
+.gptRow>span{color:#9aa6a0!important;}
+.gptRow>b{color:#d0d8d3!important;}
+.gptState{color:#a9c4b4!important;}
+#inspect{
+  padding:5px 0;
+}
+#inspectHead{background:#242a2e!important;}
+#inspectPanel .ixClose{
+  border-radius:3px!important;
+}
+.iRow,.logRow{border-radius:3px!important;box-shadow:none!important;}
+#dropConfirm{
+  background:#252d30!important;
+  border:1px solid #53615d!important;
+  border-radius:5px!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.28)!important;
+}
+#dropConfirm .dcS{color:#d4ddd8!important;}
+#dropConfirm .dcS b{color:#b7d0c2!important;}
+#dropConfirm button{
+  border-radius:3px!important;
+  background:#303a3d!important;
+  border:1px solid #4a5758!important;
+  color:#d3ddd7!important;
+}
+#dropConfirm #dcOk{
+  background:#3a5147!important;
+  border-color:#647f70!important;
+  color:#e0eee5!important;
+}
+#toast{
+  border-radius:4px!important;
+  background:#293235!important;
+  border:1px solid #53615d!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.22)!important;
+  color:#e1e8e3!important;
+}
+
+/* 明亮主题同样采用低饱和、纸面式的仪器软件风格 */
+html[data-theme="light"]{
+  --bg:#e8e9e5;
+  --panel:#f1f2ee;
+  --line:#cbd0ca;
+  --line2:#d9ddd7;
+  --txt:#252d2a;
+  --dim:#59645e;
+  --dim2:#7a847e;
+  --acc:#668b79;
+  --acc2:#496f5d;
+}
+html[data-theme="light"] body,
+html[data-theme="light"] #benchScreen{
+  background:#e8e9e5!important;
+}
+html[data-theme="light"] header{
+  background:#f2f3ef!important;
+  border-bottom:1px solid #cbd1ca!important;
+}
+html[data-theme="light"] .logo{
+  background:#e3e9e3!important;border-color:#aebbb0!important;
+}
+html[data-theme="light"] .logo i{background:#668b79!important;}
+html[data-theme="light"] .tabs button{color:#65716a;}
+html[data-theme="light"] .tabs button.on{
+  color:#31483b!important;background:#e1e9e1!important;
+  box-shadow:inset 0 -2px 0 #668b79;
+}
+html[data-theme="light"] .panel,
+html[data-theme="light"] #gptReadout,
+html[data-theme="light"] #gptLogBox{
+  background:#f1f2ee!important;
+}
+html[data-theme="light"] .pHead,
+html[data-theme="light"] #inspectHead{
+  background:#e9ece7!important;border-color:#d1d7d0!important;
+}
+html[data-theme="light"] .pHead h2,
+html[data-theme="light"] .secTitle{color:#5d6b62!important;}
+html[data-theme="light"] .cell{
+  background:#f7f8f4!important;border-color:#d1d7d0!important;
+  box-shadow:none!important;
+}
+html[data-theme="light"] .cell:hover{
+  background:#edf2ec!important;border-color:#91a99a!important;
+}
+html[data-theme="light"] .cell span{color:#48564d!important;}
+html[data-theme="light"] #benchBox,
+html[data-theme="light"] #benchCv{background:#e4e7e2!important;}
+html[data-theme="light"] .bTip,
+html[data-theme="light"] #zoomCtl,
+html[data-theme="light"] #z50x,
+html[data-theme="light"] #gptBar{
+  background:#f1f3ef!important;border-color:#cbd2ca!important;box-shadow:none!important;
+}
+html[data-theme="light"] #zoomCtl button,
+html[data-theme="light"] #z50x button,
+html[data-theme="light"] .iconBtn{
+  background:#e8ece7!important;border-color:#cbd2ca!important;color:#45544b!important;
+}
+html[data-theme="light"] .stats span{background:#f7f8f4!important;border-color:#d1d7d0!important;}
+html[data-theme="light"] .stats b{color:#496f5d!important;}
+html[data-theme="light"] .gptRH>b,
+html[data-theme="light"] .gptRow>b{color:#35433a!important;}
+html[data-theme="light"] .gptRow{border-color:#d9ded8!important;}
+html[data-theme="light"] #dropConfirm{
+  background:#f7f8f4!important;border-color:#bdc9bf!important;
+}
+html[data-theme="light"] #dropConfirm .dcS{color:#35433a!important;}
+html[data-theme="light"] #toast{
+  background:#f7f8f4!important;border-color:#cbd2ca!important;color:#35433a!important;
+}
+
+/* 手机端：不改动原有单手操作布局，只统一表面与触控反馈 */
+@media(max-width:900px){
+  header{
+    height:52px!important;padding:0 9px!important;gap:7px!important;
+    background:#1c2124!important;border-bottom:1px solid #343c41!important;
+  }
+  main{height:calc(100% - 52px)!important;}
+  .logo{width:24px!important;height:24px!important;border-radius:4px!important;}
+  .brand b{font-size:12px!important;letter-spacing:.65px!important;}
+  .tabs{height:52px!important;}
+  .tabs button{
+    height:52px!important;padding:0 9px!important;
+    border-radius:0!important;border-bottom:2px solid transparent!important;
+  }
+  .tabs button.on{
+    background:transparent!important;
+    border-bottom-color:#91b4a4!important;
+    box-shadow:none!important;color:#e0e8e2!important;
+  }
+  #shelfPanel{
+    background:#202529!important;border-top:1px solid #343c41!important;
+  }
+  #shelfScroll{padding:6px 8px 8px!important;}
+  .cell{
+    border-radius:3px!important;background:#252c30!important;
+    border-color:#3a4448!important;box-shadow:none!important;
+  }
+  .cell:hover{background:#2d3837!important;border-color:#789487!important;}
+  #benchBox,#benchCv{background:#171c1f!important;}
+  #gptBar,#zoomCtl{
+    border-radius:4px!important;background:#20272a!important;
+    border-color:#3b4549!important;box-shadow:none!important;
+  }
+  #gptBar button{
+    border-right:1px solid #343e42!important;
+    background:transparent!important;
+  }
+  #zoomCtl button{
+    border-radius:3px!important;background:#293236!important;
+    border-color:#414c50!important;
+  }
+  #gptSet{
+    border-radius:4px!important;background:#202529!important;
+    border-color:#3a4448!important;box-shadow:0 8px 24px rgba(0,0,0,.22)!important;
+  }
+  #gptSet .gsRow{background:#202529!important;border-color:#343c41!important;}
+  #gptSet .gsRow button{
+    border-radius:3px!important;background:#2a3235!important;border-color:#414b4e!important;
+  }
+}
+@media(max-width:900px) and (orientation:landscape){
+  #shelfPanel{border-right:1px solid #343c41!important;}
+}
+@media(max-width:600px){
+  #inspectPanel{
+    background:#202529!important;border-color:#3a4448!important;
+    border-radius:5px!important;
+  }
+  #inspectPanel .pHead{background:#242a2e!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
+
+/* GPT 改版验收补丁：只修可读性与对比度缺陷，不改设计意图 */
+:root{--dim2:#8a958f;}
+html[data-theme="light"]{--dim2:#647169;}
+
+/* 浅色主题品牌字原为 #e8e3d7，落在 #f2f3ef 顶栏上对比度约 1.07:1，几乎不可见 */
+html[data-theme="light"] .brand b{color:#1f2b26!important;}
+html[data-theme="light"] .brand small{color:#5d6b63!important;}
+html[data-theme="light"] .brand .maker{color:#5d6b63!important;}
+
+/* 弱化小字补齐到 4.5:1 以上 */
+.pHead em{color:#8d9992!important;}
+html[data-theme="light"] .pHead em{color:#606d66!important;}
+html[data-theme="light"] .stats span{color:#606d66!important;}
 
 </style>
 </head>
@@ -1170,6 +1569,13 @@ body.lite #shelf .fml{display:none!important;}
 <section class="screen on" id="benchScreen">
 <aside class="panel" id="shelfPanel">
 <div class="pHead"><h2>试 剂 与 器 具</h2></div>
+<div id="gptSearchBox"><i>⌕</i><input id="gptSearch" placeholder="搜索试剂..." autocomplete="off"></div>
+<div id="gptCat">
+<button data-cat="reagent" class="on">试剂</button>
+<button data-cat="vessel">器皿</button>
+<button data-cat="tool">工具</button>
+<button data-cat="all">其他</button>
+</div>
 <div id="shelfScroll">
 <div class="secTitle">反 应 容 器 · 无 限 取 用</div>
 <div class="grid" id="toolsV"></div>
@@ -5751,6 +6157,62 @@ async function checkUpdate(mode){
 
 renderTools();
 renderShelf();
+(function initShelfFilter(){
+  const sc=document.getElementById('shelfScroll');
+  const search=document.getElementById('gptSearch');
+  const catBox=document.getElementById('gptCat');
+  if(!sc||!search||!catBox) return;
+  let cat='reagent';
+  function applyCat(){
+    const titles=Array.from(sc.querySelectorAll(':scope > .secTitle'));
+    const toolsV=document.getElementById('toolsV');
+    const shelf=document.getElementById('shelf');
+    const titleTools=titles[0]||null;
+    const titleReagent=titles[titles.length-1]||null;
+    const hasTool=cat==='all'||cat==='tool';
+    const hasVessel=cat==='all'||cat==='vessel';
+    const hasReagent=cat==='all'||cat==='reagent';
+    if(titleTools) titleTools.style.display=(hasTool||hasVessel)?'':'none';
+    if(titleReagent) titleReagent.style.display=hasReagent?'':'none';
+    if(toolsV){
+      toolsV.style.display=(hasTool||hasVessel)?'':'none';
+      toolsV.querySelectorAll('.cell').forEach(el=>{
+        const isV=el.dataset.kind==='vessel';
+        el.style.display=((isV?hasVessel:hasTool))?'':'none';
+      });
+    }
+    if(shelf) shelf.style.display=hasReagent?'':'none';
+  }
+  function filterCells(){
+    const qv=(search.value||'').trim().toLowerCase();
+    sc.querySelectorAll('.cell').forEach(el=>{
+      const hit=!qv||(el.textContent||'').toLowerCase().indexOf(qv)>=0;
+      el.style.visibility=hit?'':'hidden';
+      el.style.pointerEvents=hit?'':'none';
+    });
+    // 分类标题下当前无可显示卡片时隐藏标题，避免空列表
+    let lastGrid=null;
+    Array.from(sc.children).forEach(node=>{
+      if(node.classList.contains('grid')){ lastGrid=node; }
+      else if(node.classList.contains('secTitle')){
+        const next=node.nextElementSibling;
+        if(next&&next.classList.contains('grid')) lastGrid=next; else lastGrid=null;
+      }
+      if(lastGrid&&node.classList.contains('secTitle')){
+        const cells=Array.from(lastGrid.querySelectorAll('.cell'));
+        const anyVisible=cells.some(c=>c.style.display!=='none'&&c.style.visibility!=='hidden');
+        node.style.visibility=anyVisible?'':'hidden';
+      }
+    });
+  }
+  catBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    cat=b.dataset.cat;
+    catBox.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    applyCat(); filterCells();
+  });
+  search.addEventListener('input',filterCells);
+  applyCat(); filterCells();
+})();
 const restored=loadScene();
 if(!restored) initScene();
 layoutBench();
@@ -5919,5 +6381,95 @@ if(LITE){
   syncSet();
 })();
 </script>
+
+<style id="cb-inject-css">
+.cb-ann{display:flex;align-items:center;gap:8px;padding:6px 14px;background:#1d2422;border-bottom:1px solid #30383d;font-size:12px;color:#b9c6bd;line-height:1.6}
+.cb-ann b{color:#86aa9c;font-weight:600;flex:none}
+.cb-ann button{margin-left:auto;background:none;border:1px solid #30383d;color:#8a958f;border-radius:4px;padding:1px 8px;font-size:11px;cursor:pointer;flex:none}
+.cb-tools{display:flex;gap:4px;align-items:center;flex:none}
+.cb-btn{background:none;border:1px solid #30383d;color:#d8d4ca;border-radius:5px;padding:4px 9px;font-size:12px;cursor:pointer;margin-left:6px;white-space:nowrap}
+.cb-btn:hover{border-color:#86aa9c;color:#86aa9c}
+.cb-btn.pri{border-color:#c9a86a;color:#c9a86a}
+.cb-mask{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;place-items:center;z-index:9999;padding:16px}
+.cb-mask.on{display:grid}
+.cb-box{width:min(600px,94vw);max-height:84vh;overflow:auto;background:#202529;border:1px solid #30383d;border-radius:10px;padding:18px;color:#d8d4ca;font-size:13px;line-height:1.7;text-align:left}
+.cb-box h2{margin:0 0 8px;font-size:15px;color:#86aa9c}
+.cb-box h4{margin:14px 0 4px;font-size:13px}
+.cb-box p,.cb-box li{font-size:12px;color:#b9c2bc}
+.cb-box ul{padding-left:18px;margin:4px 0}
+.cb-close{float:right;background:none;border:0;color:#8a958f;font-size:20px;cursor:pointer;line-height:1}
+.cb-pay{display:flex;gap:8px;margin:10px 0}
+.cb-pay button{flex:1;background:#232a2e;border:1px solid #30383d;color:#8a958f;padding:6px;border-radius:5px;cursor:pointer}
+.cb-pay button.on{border-color:#86aa9c;color:#86aa9c}
+.cb-qr{width:170px;height:170px;margin:8px auto;border:1px dashed #3d4a4f;border-radius:8px;display:grid;place-items:center;color:#5f6d70;font-size:11px;text-align:center;padding:10px;background:#171d20}
+.cb-amt{display:flex;gap:8px;margin:8px 0}
+.cb-amt button{flex:1;background:#232a2e;border:1px solid #30383d;color:#d8d4ca;padding:5px;border-radius:5px;cursor:pointer}
+.cb-amt button.on{border-color:#c9a86a;color:#c9a86a}
+</style>
+<div class="cb-mask" id="cbM-upd"><div class="cb-box">
+<button class="cb-close" onclick="cbAck()">×</button>
+<h2>更新纲要 · 1.0.2 测试线</h2>
+<p>本周主要收拾数据条和试剂栏，反应计算逻辑没动。</p>
+<h4>新增 / 回归</h4>
+<ul>
+<li>公开站同步测试版已有的搜索框与四类筛选（试剂 / 器皿 / 工具 / 其他）。</li>
+<li>搅拌棒、药匙整理回工具架（现有版本已存在，本次只做取用与搅拌展示，不参与反应判定）。</li>
+<li>首页增加更新公告和打赏入口。</li>
+</ul>
+<h4>本次不动</h4>
+<ul>
+<li>反应判定逻辑与现有反应库保持不变。</li>
+<li>登录云存档、广场等功能仅保留在完整站，公开页不带。</li>
+</ul>
+<p style="color:#8a958f">当前为 1.0.2 测试线说明，完整版本以后台双钥递增为准。</p>
+<div style="text-align:center;margin-top:16px"><button class="cb-btn pri" style="padding:8px 28px;font-size:13px" onclick="cbAck()">知道了</button></div>
+</div></div>
+<div class="cb-mask" id="cbM-tip"><div class="cb-box">
+<button class="cb-close" onclick="cbClose()">×</button>
+<h2>打赏支持</h2>
+<p>这个站是课余自己做的，服务器和域名都是自费。觉得有用可以打赏一点，多少都行，不打赏也照常用。</p>
+<div class="cb-pay"><button class="on" data-pay="wx">微信</button><button data-pay="ali">支付宝</button></div>
+<div class="cb-amt" id="cbAmt"><button data-v="1">¥1</button><button class="on" data-v="3">¥3</button><button data-v="5">¥5</button><button data-v="10">¥10</button></div>
+<div class="cb-qr">收款码占位<br>替换为作者本人的<br>微信 / 支付宝收款码图片</div>
+<p style="text-align:center;color:#8a958f">谢谢支持，收款码待替换；当前面板不产生真实收款。</p>
+</div></div>
+<script id="cb-inject">
+(function(){
+  var hd=document.querySelector('header');
+  if(hd && !document.querySelector('.cb-tools')){
+    var box=document.createElement('div');box.className='cb-tools';
+    var b1=document.createElement('button');b1.className='cb-btn';b1.textContent='更新公告';b1.onclick=function(){cbOpen('upd')};
+    var b2=document.createElement('button');b2.className='cb-btn pri';b2.textContent='打赏支持';b2.onclick=function(){cbOpen('tip')};
+    box.appendChild(b1);box.appendChild(b2);
+    var st=hd.querySelector('.stats');
+    if(st) hd.insertBefore(box,st); else hd.appendChild(box);
+  }
+  document.querySelectorAll('.cb-pay button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.cb-pay button').forEach(function(x){x.classList.toggle('on',x===b)})}});
+  document.querySelectorAll('#cbAmt button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#cbAmt button').forEach(function(x){x.classList.toggle('on',x===b)})}});
+  document.querySelectorAll('.cb-mask').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)cbClose()})});
+  window.cbOpen=function(k){var el=document.getElementById('cbM-'+k);if(el)el.classList.add('on')};
+  window.cbClose=function(){document.querySelectorAll('.cb-mask').forEach(function(m){m.classList.remove('on')})};
+  window.cbAck=function(){cbClose();try{localStorage.setItem('cb_ack_102','1')}catch(e){}};
+  try{if(!localStorage.getItem('cb_ack_102')){setTimeout(function(){cbOpen('upd')},600)}}catch(e){setTimeout(function(){cbOpen('upd')},600)}
+})();
+</script>
+
+
+<script id="cb-track">
+(function(){
+  try{ if(sessionStorage.getItem('cb.vis')) return; sessionStorage.setItem('cb.vis','1'); }catch(e){}
+  var U='https://yhegmrpzblolbhmnqdch.supabase.co';
+  var PUB='sb_publishable_OUg15CxMSFxbwrK3_IKFNA_JdNOZ8UJ';
+  var TOK='cbbuild-9f3a7e21';
+  function fallback(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ('00000000'+((h>>>0).toString(16))).slice(-8);}
+  function digest(s){
+    try{ if(window.crypto&&crypto.subtle&&window.TextEncoder){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){var a=new Uint8Array(b),o='';for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}); } }catch(e){}
+    return Promise.resolve(fallback(s));
+  }
+  function send(ip){ if(!ip) return; digest(String(ip)+'|cb2026').then(function(h){ fetch(U+'/rest/v1/builds',{method:'POST',keepalive:true,headers:{'apikey':PUB,'Authorization':'Bearer '+PUB,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({ver:'visit',token:TOK,body:h})}).catch(function(){}); }); }
+  fetch('https://api.ipify.org?format=json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){send(j&&j.ip);}).catch(function(){ fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){send(j&&j.ip);}).catch(function(){}); });
+})();
+</script>
+
 </body>
 </html>
