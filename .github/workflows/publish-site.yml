@@ -1,0 +1,30 @@
+name: publish-site
+on:
+  push:
+    paths:
+      - .github/workflows/publish-site.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify site
+        run: |
+          set -e
+          curl -fsSL "https://aka.doubaocdn.com/s/THEksfqLfv" -o index.html
+          python3 - <<'EOF'
+          s=open('index.html',encoding='utf-8').read()
+          for k in ['id="gptSearch"','id="gptCat"','知道了','id="cb-track"','id="cbM-tip"']:
+              assert k in s, k
+          print('size',len(s))
+          EOF
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "发布 1.0.2 公开站：搜索/四类筛选/更新纲要/打赏/访问统计"
+          git push
