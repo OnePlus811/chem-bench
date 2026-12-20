@@ -1,0 +1,30 @@
+name: sync-public-page
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-public-page.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch fixed page
+        run: |
+          curl -fsSL --retry 3 https://chem-patch-sync.pages.dev/ -o index.html
+          python3 - <<'EOF'
+          from pathlib import Path
+          s = Path('index.html').read_text(encoding='utf-8')
+          assert len(s) > 300000
+          assert 'emptyGuide' in s and 'pourCtl' in s
+          assert '1.0.2' not in s and '打赏支持' not in s
+          print('verified', len(s))
+          EOF
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html README.md
+          git diff --cached --quiet || git commit -m '修复公开页：版本说明、打赏占位移除、指示剂化学式、空态引导、存档备份、手机交互'
+          git push origin main
