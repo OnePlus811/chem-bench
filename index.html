@@ -19,6 +19,8 @@
 <meta content="index,follow" name="robots"/>
 <meta content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self';" http-equiv="Content-Security-Policy"/>
 <meta content="no-referrer" name="referrer"/>
+<meta content="九年级化学虚拟实验台：49 种教材常见试剂、200 多条反应规则，可拖拽试剂瓶在烧杯、试管中做倾倒、加热、过滤和反应实验。" name="description"/>
+<meta content="化学实验模拟,九年级化学,初中化学,虚拟实验室,无机化学,在线实验,chem-bench" name="keywords"/>
 <title>无机化学工作台 · CHEM BENCH</title>
 <style>
 :root{
@@ -1527,7 +1529,7 @@ html[data-theme="light"] .stats span{color:#606d66!important;}
 #cbGuard span{font-size:13px;color:#93a4b4;line-height:1.7;}
 </style>
 </head>
-<body><div aria-hidden="true" id="z99x" style="display:none"><span id="z00x"></span><span id="z01x"></span><span id="z02x"></span><span id="z03x"></span><span id="z04x"></span><span id="z05x"></span><span id="z06x"></span><span id="z07x"></span><span id="z08x"></span><span id="z09x"></span><span id="z10x"></span><span id="z11x"></span><span id="z12x"></span><span id="z13x"></span><span id="z14x"></span><span id="z15x"></span><span id="z16x"></span><span id="z17x"></span><span id="z18x"></span><span id="z19x"></span><span id="z20x"></span><span id="z21x"></span><span id="z22x"></span><span id="z23x"></span><span id="z24x"></span><span id="z25x"></span><span id="z26x"></span><span id="z27x"></span><span id="z28x"></span><span id="z29x"></span><span id="z30x"></span><span id="z31x"></span><span id="z32x"></span><span id="z33x"></span><span id="z34x"></span><span id="z35x"></span><span id="z36x"></span><span id="z37x"></span><span id="z38x"></span><span id="z39x"></span><span id="z40x"></span><span id="z41x"></span><span id="z42x"></span><canvas id="z43x"></canvas><span id="z44x"></span><span id="z45x"></span><span id="z46x"></span><span id="z47x"></span><span id="z48x"></span><span id="z49x"></span></div>
+<body><noscript><div class="nosNotice"><b>无机化学工作台需要启用 JavaScript</b><p>本站实验台使用脚本实时计算反应与绘制器材。请在浏览器设置中开启 JavaScript 后刷新页面；桌面浏览器和手机均可使用。</p></div></noscript><div aria-hidden="true" id="z99x" style="display:none"><span id="z00x"></span><span id="z01x"></span><span id="z02x"></span><span id="z03x"></span><span id="z04x"></span><span id="z05x"></span><span id="z06x"></span><span id="z07x"></span><span id="z08x"></span><span id="z09x"></span><span id="z10x"></span><span id="z11x"></span><span id="z12x"></span><span id="z13x"></span><span id="z14x"></span><span id="z15x"></span><span id="z16x"></span><span id="z17x"></span><span id="z18x"></span><span id="z19x"></span><span id="z20x"></span><span id="z21x"></span><span id="z22x"></span><span id="z23x"></span><span id="z24x"></span><span id="z25x"></span><span id="z26x"></span><span id="z27x"></span><span id="z28x"></span><span id="z29x"></span><span id="z30x"></span><span id="z31x"></span><span id="z32x"></span><span id="z33x"></span><span id="z34x"></span><span id="z35x"></span><span id="z36x"></span><span id="z37x"></span><span id="z38x"></span><span id="z39x"></span><span id="z40x"></span><span id="z41x"></span><span id="z42x"></span><canvas id="z43x"></canvas><span id="z44x"></span><span id="z45x"></span><span id="z46x"></span><span id="z47x"></span><span id="z48x"></span><span id="z49x"></span></div>
 <div id="splash">
 <div class="spMark">
 <svg aria-hidden="true" viewbox="0 0 48 48">
@@ -1598,6 +1600,21 @@ html[data-theme="light"] .stats span{color:#606d66!important;}
 <div id="benchBox">
 <canvas id="benchCv"></canvas>
 <div class="bTip" id="bTip">拖试剂瓶到台面 → 点瓶口拔塞 → 拖到器皿口，上下拖动调倾角</div>
+<div id="emptyGuide" class="on">
+  <div class="egH"><b>台面是空的</b><span>先做一个熟悉的反应</span></div>
+  <p class="egP">点下面的示例直接摆好装置；也可以从左侧点选试剂，再点台面上的容器。</p>
+  <div class="egBtns">
+    <button type="button" data-quick="zn"><b>稀盐酸 + 锌粒</b><span>制氢气 · 气泡</span></button>
+    <button type="button" data-quick="marble"><b>稀盐酸 + 大理石</b><span>制二氧化碳 · 气泡</span></button>
+    <button type="button" data-quick="phen"><b>氢氧化钠 + 酚酞</b><span>碱溶液 · 变红</span></button>
+  </div>
+  <p class="egFt">手机：点试剂再点容器即可加入；倒液体时用底部滑杆调倾角。</p>
+</div>
+<div id="pourCtl">
+  <div class="pcT"><b>倾倒中</b><span id="pcName"></span><span id="pcVal">34%</span></div>
+  <div class="pcR"><button id="pcLess" type="button">抬高</button><input id="pcRange" type="range" min="16" max="100" value="34"/><button id="pcMore" type="button">压低</button></div>
+  <button id="pcStop" type="button">停止倾倒</button>
+</div>
 <div id="mInfo"><span><i class="dot"></i>正常</span><span>物质 <b id="mSub">0</b></span><span>pH <b id="mPh">7.00</b></span></div>
 <div id="z50x">
 <span>选项B</span>
@@ -1717,11 +1734,11 @@ S('Phos',{n:'红磷', f:'P', cat:'固体', phase:'s', solid:'#c8503c',
 S('Char',{n:'木炭', f:'C', cat:'固体', phase:'s', solid:'#2b2b2b',
   note:'黑色固体。在氧气中燃烧发白光，生成 CO₂。'});
 
-S('phe',{n:'酚酞试液', f:'—', cat:'指示剂', tint:[246,238,242], ta:.09,
+S('phe',{n:'酚酞试液', f:'C₂₀H₁₄O₄', cat:'指示剂', tint:[246,238,242], ta:.09,
   note:'遇碱变红，酸性与中性无色。'});
-S('lit',{n:'石蕊试液', f:'—', cat:'指示剂', tint:[228,232,242], ta:.09,
+S('lit',{n:'石蕊试液', f:'混合色素', cat:'指示剂', tint:[228,232,242], ta:.09,
   note:'遇酸变红，遇碱变蓝。'});
-S('starch',{n:'淀粉溶液', f:'—', cat:'指示剂', tint:[240,240,232], ta:.10,
+S('starch',{n:'淀粉溶液', f:'(C₆H₁₀O₅)ₙ', cat:'指示剂', tint:[240,240,232], ta:.10,
   note:'遇碘变深蓝色。'});
 
 S('H2O',{n:'蒸馏水', f:'H₂O', cat:'其他', tint:[236,246,250], ta:.07,
@@ -2612,6 +2629,8 @@ function initScene(){
   state.history=[];
   state.streams=[];
   state.pick=null;state.dropper=null;state.spoonHold=null;state.fx=[];state.shakeT=0;
+  state.pour=null;
+  try{ syncPourCtl(); syncEmptyGuide(); }catch(e){}
 }
 
 function objById(id){ return state.objects.find(o=>o.id===id); }
@@ -3661,7 +3680,7 @@ function drawVessel(c,v,t){
     const txt=v.eq;
     c.font='10.5px "JetBrains Mono",monospace';
     const tw=c.measureText(txt).width;
-    const bx=x-tw/2-8, by=T-16-Math.min(1,v.eqT)*4;
+    const bx=x-tw/2-8, by=T-34-Math.min(1,v.eqT)*4;
     c.globalAlpha=Math.min(1,v.eqT);
     c.fillStyle='rgba(8,20,20,.9)';
     c.strokeStyle='rgba(47,214,192,.45)';
@@ -4189,7 +4208,7 @@ function setTapPick(mode,id,tool,el){
   tapPick={mode:mode,id:id,tool:tool}; tapEl=el||null;
   if(tapEl) tapEl.classList.add('on');
   const name = mode==='reagent' ? SUB[id].n : tool.n;
-  toast('已选中「'+name+'」：点台面上的容器即可放入');
+  toast(mode==='reagent' ? ('已选「'+name+'」：点台面上的容器放入，再点一次取消') : (tool.mode==='vessel' ? ('已选「'+name+'」：点台面空位放置，再点一次取消') : ('已选「'+name+'」：点台面上的容器使用，再点一次取消')));
 }
 function clearTapPick(){
   if(tapEl) tapEl.classList.remove('on');
@@ -4373,7 +4392,10 @@ function bindCell(el,makeDrag,art,w,h){
     el.style.touchAction='';
     if(c.dragging||drag) return;
     if(c.moved||Date.now()-c.t>700) return;
-    toast('按住试剂 0.2 秒抓住，再拖到台面上松手',true);
+    const dd=makeDrag();
+    if(dd&&dd.mode==='reagent'){ setTapPick('reagent',dd.id,null,el); return; }
+    if(dd&&dd.mode==='tool'&&dd.tool){ setTapPick('tool',null,dd.tool,el); return; }
+    toast('按住 0.2 秒抓住，再拖到台面上松手',true);
   });
   el.addEventListener('pointercancel',()=>{
     if(cellTouch&&cellTouch.el===el){ if(cellTouch.timer) clearTimeout(cellTouch.timer); cellTouch=null; }
@@ -4469,8 +4491,12 @@ function renderShelf(){
 window.addEventListener('pointermove',e=>{
   if(state.pour){
     const P=state.pour;
+    if(P.hudDrag) return;
     if(P.sy==null) P.sy=e.clientY;
     P.target=Math.max(.16,Math.min(1,(P.sy-e.clientY)/110+.34));
+    const rg=document.getElementById('pcRange'), pv=document.getElementById('pcVal');
+    if(rg) rg.value=String(Math.round(P.target*100));
+    if(pv) pv.textContent=Math.round(P.target*100)+'%';
     return;
   }
   if(!drag) return;
@@ -4541,7 +4567,13 @@ window.addEventListener('pointermove',e=>{
   }
 },{passive:true});
 
-window.addEventListener('pointerup',e=>{ if(state.pour){ stopPour(); return; } endDrag(e.clientX,e.clientY); });
+window.addEventListener('pointerup',e=>{
+  if(state.pour){
+    if(e.target&&e.target.closest&&e.target.closest('#pourCtl')){ state.pour.hudDrag=false; return; }
+    stopPour(); return;
+  }
+  endDrag(e.clientX,e.clientY);
+});
 function endDrag(gx,gy){
   if(!drag) return;
   if(drag.mode==='pan'){ drag=null; return; }
@@ -4904,8 +4936,9 @@ function drawBottle(c,b,t){
   c.strokeStyle='rgba(120,150,165,.35)'; c.lineWidth=.8; c.stroke();
   c.fillStyle='rgba(20,40,50,.82)';
   c.textAlign='center'; c.textBaseline='middle';
-  c.font='600 8px "Noto Sans SC",sans-serif';
-  c.fillText(s.f||s.n,-0,ly+9);
+  const fTxt=s.f||s.n;
+  c.font='600 '+(fTxt.length>7?6.3:(fTxt.length>5?7:8))+'px "Noto Sans SC",sans-serif';
+  c.fillText(fTxt,-0,ly+9);
   c.font='6.4px "Noto Sans SC",sans-serif';
   c.fillStyle='rgba(40,70,84,.55)';
   c.fillText(s.n.length>7?s.n.slice(0,7):s.n,-0,ly+19);
@@ -4954,13 +4987,31 @@ function startPouring(b,v){
   b.y=v.y-VH[v.vt]-14;
   b.tilt=.34;
   state.pour={b:b.id,v:v.id,tilt:.34,target:.34,acc:0,done:0,sy:null};
-  toast('上下拖动调倾角：越斜倒得越多，松手就停');
+  syncPourCtl();
+  toast('拖动底部滑杆调倾角，点“停止倾倒”结束');
   sfx('pour');
+}
+function syncPourCtl(){
+  const box=document.getElementById('pourCtl'); if(!box) return;
+  const P=state.pour;
+  if(!P){ box.classList.remove('on'); return; }
+  const b=objById(P.b), s=b?SUB[b.rid]:null;
+  const nm=document.getElementById('pcName'); if(nm) nm.textContent=s?s.n:'';
+  const rg=document.getElementById('pcRange');
+  if(rg) rg.value=String(Math.round(P.target*100));
+  const vv=document.getElementById('pcVal'); if(vv) vv.textContent=Math.round(P.target*100)+'%';
+  box.classList.add('on');
+}
+function setPourTarget(v){
+  const P=state.pour; if(!P) return;
+  P.target=Math.max(.16,Math.min(1,Number(v)||.34));
+  const rg=document.getElementById('pcRange'); if(rg) rg.value=String(Math.round(P.target*100));
+  const vv=document.getElementById('pcVal'); if(vv) vv.textContent=Math.round(P.target*100)+'%';
 }
 function updatePour(dt){
   const P=state.pour; if(!P) return;
   const b=objById(P.b), v=objById(P.v);
-  if(!b||!v){ state.pour=null; return; }
+  if(!b||!v){ state.pour=null; syncPourCtl(); return; }
   P.tilt+=(P.target-P.tilt)*Math.min(1,dt*7);
   b.tilt=P.tilt;
   if(P.tilt>.18){
@@ -4984,7 +5035,7 @@ function pourUnit(b,v){
 function stopPour(){
   const P=state.pour; if(!P) return;
   const b=objById(P.b);
-  state.pour=null;
+  state.pour=null; syncPourCtl();
   if(b){
     b.tilt=0; b._pourTo=null; b._lift=0;
     b.x=Math.max(-260,Math.min(BW+260,b.x+(b._tiltDir>0?58:-58)));
@@ -5528,6 +5579,7 @@ function splintTest(s,v){
 }
 
 cv.addEventListener('pointerdown',e=>{
+  if(state.pour){ e.preventDefault(); return; }
   if(tapPick){ e.preventDefault(); handleTapPlace(e); return; }
   const p=toVirtual(e.clientX,e.clientY);
   const sel=state.selected?objById(state.selected):null;
@@ -5543,7 +5595,8 @@ cv.addEventListener('pointerdown',e=>{
   }
   const o=pickAt(p.x,p.y);
   if(o){
-    if(o.kind==='bottle'&&Math.abs(p.x-o.x)<28&&p.y<o.y-88){
+    const touchNow=isTouchScreen();
+    if(o.kind==='bottle'&&Math.abs(p.x-o.x)<(touchNow?50:28)&&p.y<o.y-(touchNow?58:88)&&p.y>o.y-180){
       o.cap=!(o.cap!==false);
       sfx('pop');
       toast(o.cap?'瓶塞塞上了':'瓶塞拔下来了，现在可以倒了');
@@ -5922,8 +5975,42 @@ function sceneData(){
           covered:!!v.covered,gas:v.gas||null,eq:v.eq||'',phen:v.phen||'',log:v.log||[]};
       }),history:state.history};
 }
+/* 本地双保险：localStorage + IndexedDB，并支持导出/导入存档文件 */
+let idbPromise=null;
+function idbOpen(){
+  if(idbPromise) return idbPromise;
+  idbPromise=new Promise((res,rej)=>{
+    try{
+      const rq=indexedDB.open('chem-bench-saves-v1',1);
+      rq.onupgradeneeded=()=>{ const db=rq.result; if(!db.objectStoreNames.contains('scenes')) db.createObjectStore('scenes'); };
+      rq.onsuccess=()=>res(rq.result);
+      rq.onerror=()=>rej(rq.error||new Error('IDB_OPEN_FAILED'));
+    }catch(e){ rej(e); }
+  }).catch(()=>null);
+  return idbPromise;
+}
+async function idbSet(k,v){
+  try{ const db=await idbOpen(); if(!db) return;
+    await new Promise((res,rej)=>{
+      const tx=db.transaction('scenes','readwrite');
+      tx.objectStore('scenes').put(v,k);
+      tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
+    });
+  }catch(e){}
+}
+async function idbGet(k){
+  try{ const db=await idbOpen(); if(!db) return null;
+    return await new Promise((res,rej)=>{
+      const tx=db.transaction('scenes','readonly');
+      const rq=tx.objectStore('scenes').get(k);
+      rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error);
+    });
+  }catch(e){ return null; }
+}
 function saveNow(){
-  try{ localStorage.setItem(sceneKey(),JSON.stringify(sceneData())); }catch(e){}
+  const raw=JSON.stringify(sceneData());
+  try{ localStorage.setItem(sceneKey(),raw); }catch(e){}
+  try{ idbSet(sceneKey(),raw); }catch(e){}
   updateStats();
 }
 function saveScene(){
@@ -5934,37 +6021,98 @@ function updateStats(){
   const so=document.getElementById('stObj'),sr=document.getElementById('stRx');
   if(so) so.textContent=state.objects.filter(o=>o.kind==='vessel').length;
   if(sr) sr.textContent=state.history.length;
+  if(typeof syncEmptyGuide==='function') syncEmptyGuide();
+}
+function applySceneData(d){
+  if(!d||!Array.isArray(d.objects)||!d.objects.length) return false;
+  state.objects=d.objects.map(o=>{
+    if(o.kind==='stand') return newStand(o.id,o.x,o.y);
+    if(o.kind==='gauze'){ const g=newGauze(o.id,o.x,o.y); g.on=o.on||null; return g; }
+    if(o.kind==='tri'){ const g=newTri(o.id,o.x,o.y); g.on=o.on||null; return g; }
+    if(o.kind==='spoon'){ const s=newSpoon(o.id,o.x,o.y); s.lit=!!o.lit;s.hold=o.hold||null; return s; }
+    if(o.kind==='thermo'){ const s=newThermo(o.id,o.x,o.y); s.on=o.on||null; return s; }
+    if(o.kind==='splint'){ const s=newSplint(o.id,o.x,o.y); s.lit=!!o.lit; return s; }
+    if(o.kind==='dropper'){ const d=newDropper(o.id,o.x,o.y); d.hold=o.hold||null; return d; }
+    if(o.kind==='rod') return newRod(o.id,o.x,o.y);
+    if(o.kind==='tripod') return newTripod(o.id,o.x,o.y);
+    if(o.kind==='pipe'){ const p=newPipe(o.id,o.x,o.y); p.from=o.from||null;p.to=o.to||null; if(o.bow!==undefined) p.bow=o.bow; return p; }
+    if(o.kind==='lamp'){ const l=newLamp(o.id,o.x,o.y); l.lit=!!o.lit;l.gauze=!!o.gauze;l.tri=!!o.tri;l.capOn=(o.capOn!==false); return l; }
+    if(o.kind==='bottle'){ const b=newBottle(o.id,o.rid,o.x,o.y); b.amt=o.amt===undefined?3:o.amt; b.cap=(o.cap!==false); return b; }
+    const v=newVessel(o.vt||'beaker',o.id,o.x,o.y);
+    v.contents=o.contents||{};v.temp=o.temp||22;v.onLamp=o.onLamp||null;
+    v.onStand=o.onStand||null;v.onTripod=o.onTripod||null;v.covered=!!o.covered;
+    v.gas=o.gas||null;v.eq=o.eq||'';v.phen=o.phen||'';v.log=o.log||[];
+    return v;
+  });
+  state.history=Array.isArray(d.history)?d.history:[];
+  return true;
 }
 function loadScene(){
   try{
     const raw=localStorage.getItem(sceneKey());
     if(!raw) return false;
-    const d=JSON.parse(raw);
-    if(!d||!Array.isArray(d.objects)||!d.objects.length) return false;
-    state.objects=d.objects.map(o=>{
-      if(o.kind==='stand') return newStand(o.id,o.x,o.y);
-      if(o.kind==='gauze'){ const g=newGauze(o.id,o.x,o.y); g.on=o.on||null; return g; }
-      if(o.kind==='tri'){ const g=newTri(o.id,o.x,o.y); g.on=o.on||null; return g; }
-      if(o.kind==='spoon'){ const s=newSpoon(o.id,o.x,o.y); s.lit=!!o.lit;s.hold=o.hold||null; return s; }
-      if(o.kind==='thermo'){ const s=newThermo(o.id,o.x,o.y); s.on=o.on||null; return s; }
-      if(o.kind==='splint'){ const s=newSplint(o.id,o.x,o.y); s.lit=!!o.lit; return s; }
-      if(o.kind==='dropper'){ const d=newDropper(o.id,o.x,o.y); d.hold=o.hold||null; return d; }
-      if(o.kind==='rod') return newRod(o.id,o.x,o.y);
-      if(o.kind==='tripod') return newTripod(o.id,o.x,o.y);
-      if(o.kind==='pipe'){ const p=newPipe(o.id,o.x,o.y); p.from=o.from||null;p.to=o.to||null; if(o.bow!==undefined) p.bow=o.bow; return p; }
-      if(o.kind==='lamp'){ const l=newLamp(o.id,o.x,o.y); l.lit=!!o.lit;l.gauze=!!o.gauze;l.tri=!!o.tri;l.capOn=(o.capOn!==false); return l; }
-      if(o.kind==='bottle'){ const b=newBottle(o.id,o.rid,o.x,o.y); b.amt=3; b.cap=(o.cap!==false); return b; }
-      const v=newVessel(o.vt||'beaker',o.id,o.x,o.y);
-      v.contents=o.contents||{};v.temp=o.temp||22;v.onLamp=o.onLamp||null;
-      v.onStand=o.onStand||null;v.onTripod=o.onTripod||null;v.covered=!!o.covered;
-      v.gas=o.gas||null;v.eq=o.eq||'';v.phen=o.phen||'';v.log=o.log||[];
-      return v;
-    });
-    state.history=Array.isArray(d.history)?d.history:[];
-    return true;
+    return applySceneData(JSON.parse(raw));
   }catch(e){return false;}
 }
+function restoreFromIdb(){
+  if(state.objects.length) return;
+  idbGet(sceneKey()).then(raw=>{
+    if(!raw||state.objects.length) return;
+    try{
+      const d=(typeof raw==='string')?JSON.parse(raw):raw;
+      if(!applySceneData(d)) return;
+      state.selected=null; renderInspector(null); renderEqList(); layoutBench(); updateStats();
+      toast('已从本机备份恢复上次实验');
+    }catch(e){}
+  });
+}
+function exportSave(){
+  const payload={app:'chem-bench',version:(typeof BUILD_VER!=='undefined'?BUILD_VER:'1.0.0'),savedAt:new Date().toISOString(),scene:sceneData()};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); const url=URL.createObjectURL(blob);
+  const d=new Date(); const stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  a.href=url; a.download='chem-bench-save-'+stamp+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+  return a.download;
+}
+function importSaveFile(file,cb){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const j=JSON.parse(String(r.result||''));
+      const d=j&&j.scene?j.scene:j;
+      if(!applySceneData(d)) throw new Error('EMPTY_SCENE');
+      state.selected=null; state.pour=null; syncPourCtl(); renderInspector(null); renderEqList(); layoutBench(); updateStats(); saveScene();
+      if(cb) cb(true,'存档已导入');
+    }catch(e){ if(cb) cb(false,'导入失败：不是有效的存档文件'); }
+  };
+  r.onerror=()=>{ if(cb) cb(false,'读取文件失败'); };
+  r.readAsText(file,'utf-8');
+}
 
+function syncEmptyGuide(){
+  const eg=document.getElementById('emptyGuide'); if(!eg) return;
+  eg.classList.toggle('on',!state.objects.length);
+}
+function loadQuickStart(kind){
+  const cfg={zn:['HCl','Zn'],marble:['HCl','CaCO3'],phen:['NaOH','phe']}[kind];
+  if(!cfg) return;
+  initScene();
+  const v=newVessel('beaker',nextId('B'),BW*0.5,BH*0.56);
+  state.objects.push(v);
+  state.selected=v.id;
+  addToVessel(v,cfg[0]);
+  addToVessel(v,cfg[1]);
+  pulse(v);
+  renderInspector(v);
+  layoutBench();
+  renderEqList();
+  updateStats();
+  saveScene(); saveNow();
+  try{ sfx('ok'); }catch(e){}
+  toast('已摆好：'+SUB[cfg[0]].n+' + '+SUB[cfg[1]].n);
+}
 function toast(msg,bad){
   const t=document.getElementById('toast');
   t.textContent=msg;
@@ -5973,6 +6121,10 @@ function toast(msg,bad){
   t._t=setTimeout(()=>t.className='',2400);
   if(bad) sfx('err');
 }
+
+document.querySelectorAll('#emptyGuide [data-quick]').forEach(b=>{
+  b.addEventListener('click',()=>{ if(state.pour) stopPour(); loadQuickStart(b.dataset.quick); });
+});
 
 function detectPerf(){
   const c=navigator.hardwareConcurrency||4;
@@ -6224,7 +6376,8 @@ renderShelf();
   applyCat(); filterCells();
 })();
 const restored=loadScene();
-if(!restored) initScene();
+if(!restored){ initScene(); restoreFromIdb(); }
+updateStats();
 layoutBench();
 renderInspector(null);
 renderEqList();
@@ -6247,7 +6400,7 @@ if(!/\bprobe=1/.test(location.search)){
   },120);
 }else{ hideSplash(400); }
 setTimeout(()=>hideSplash(500),5000);
-setTimeout(()=>{ try{ toast('游客模式 · 存档在本机'); }catch(e){} },700);
+setTimeout(()=>{ try{ toast('游客模式 · 可在右上角“存档”导出备份'); }catch(e){} },700);
 const savedPerf=(()=>{try{return localStorage.getItem('inorg-bench-perf');}catch(e){return null;}})();
 setPerf(savedPerf||detectPerf());
 window.addEventListener('pointerdown',e=>{
@@ -6393,77 +6546,129 @@ if(LITE){
 </script>
 
 <style id="cb-inject-css">
-.cb-ann{display:flex;align-items:center;gap:8px;padding:6px 14px;background:#1d2422;border-bottom:1px solid #30383d;font-size:12px;color:#b9c6bd;line-height:1.6}
-.cb-ann b{color:#86aa9c;font-weight:600;flex:none}
-.cb-ann button{margin-left:auto;background:none;border:1px solid #30383d;color:#8a958f;border-radius:4px;padding:1px 8px;font-size:11px;cursor:pointer;flex:none}
+.nosNotice{max-width:560px;margin:18vh auto 0;padding:18px 20px;background:#202529;border:1px solid #3b4549;border-radius:6px;color:#d4ddd8;font:14px/1.8 'Noto Sans SC',sans-serif}
+.nosNotice b{display:block;margin-bottom:6px;color:#b7d0c2;font-size:16px}
+.nosNotice p{margin:0;color:#9aa6a0}
 .cb-tools{display:flex;gap:4px;align-items:center;flex:none}
 .cb-btn{background:none;border:1px solid #30383d;color:#d8d4ca;border-radius:5px;padding:4px 9px;font-size:12px;cursor:pointer;margin-left:6px;white-space:nowrap}
 .cb-btn:hover{border-color:#86aa9c;color:#86aa9c}
-.cb-btn.pri{border-color:#c9a86a;color:#c9a86a}
+.cb-btn.pri{border-color:#86aa9c;color:#c4ddd0}
 .cb-mask{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;place-items:center;z-index:9999;padding:16px}
 .cb-mask.on{display:grid}
-.cb-box{width:min(600px,94vw);max-height:84vh;overflow:auto;background:#202529;border:1px solid #30383d;border-radius:10px;padding:18px;color:#d8d4ca;font-size:13px;line-height:1.7;text-align:left}
-.cb-box h2{margin:0 0 8px;font-size:15px;color:#86aa9c}
+.cb-box{width:min(560px,94vw);max-height:84vh;overflow:auto;background:#202529;border:1px solid #30383d;border-radius:8px;padding:18px;color:#d8d4ca;font-size:13px;line-height:1.75;text-align:left}
+.cb-box h2{margin:0 0 8px;font-size:15px;color:#a9c9b8}
 .cb-box h4{margin:14px 0 4px;font-size:13px}
 .cb-box p,.cb-box li{font-size:12px;color:#b9c2bc}
 .cb-box ul{padding-left:18px;margin:4px 0}
 .cb-close{float:right;background:none;border:0;color:#8a958f;font-size:20px;cursor:pointer;line-height:1}
-.cb-pay{display:flex;gap:8px;margin:10px 0}
-.cb-pay button{flex:1;background:#232a2e;border:1px solid #30383d;color:#8a958f;padding:6px;border-radius:5px;cursor:pointer}
-.cb-pay button.on{border-color:#86aa9c;color:#86aa9c}
-.cb-qr{width:170px;height:170px;margin:8px auto;border:1px dashed #3d4a4f;border-radius:8px;display:grid;place-items:center;color:#5f6d70;font-size:11px;text-align:center;padding:10px;background:#171d20}
-.cb-amt{display:flex;gap:8px;margin:8px 0}
-.cb-amt button{flex:1;background:#232a2e;border:1px solid #30383d;color:#d8d4ca;padding:5px;border-radius:5px;cursor:pointer}
-.cb-amt button.on{border-color:#c9a86a;color:#c9a86a}
+.cb-saveRow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.cb-saveRow .cb-btn{margin-left:0;padding:8px 14px;font-size:13px}
+.cb-note{color:#8a958f!important}
+.cb-status{margin:8px 0 0;min-height:18px;color:#a9c9b8!important}
+#emptyGuide{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:23;width:min(430px,calc(100% - 26px));display:none;flex-direction:column;gap:9px;padding:15px 16px 13px;background:#1b2023;border:1px solid #3a4448;border-radius:7px;color:#d6ded9;box-shadow:0 12px 32px rgba(0,0,0,.28);text-align:left}
+#emptyGuide.on{display:flex}
+#emptyGuide .egH{display:flex;align-items:baseline;gap:8px}
+#emptyGuide .egH b{font-size:14px;color:#d9e2dc;letter-spacing:.4px}
+#emptyGuide .egH span{font-size:10px;color:#87958f;font-family:var(--mono)}
+#emptyGuide .egP{margin:0;font-size:11.5px;line-height:1.65;color:#9da9a3}
+#emptyGuide .egBtns{display:grid;grid-template-columns:1fr;gap:6px}
+#emptyGuide .egBtns button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;padding:7px 10px;background:#242b2e;border:1px solid #3c484b;border-radius:4px;color:#d6ded9;cursor:pointer;text-align:left;font-family:inherit}
+#emptyGuide .egBtns button:hover{border-color:#6f9182;background:#2a3434}
+#emptyGuide .egBtns button b{font-size:12px;font-weight:600;color:#dce6df}
+#emptyGuide .egBtns button span{font-size:10px;color:#8fa199;white-space:nowrap}
+#emptyGuide .egFt{margin:1px 0 0;font-size:10px;line-height:1.55;color:#7e8d86}
+html[data-theme="light"] #emptyGuide{background:#f1f3ee;border-color:#c7cec5;color:#1f2b26;box-shadow:0 10px 26px rgba(31,43,38,.14)}
+html[data-theme="light"] #emptyGuide .egH b,html[data-theme="light"] #emptyGuide .egBtns button b{color:#1f2b26}
+html[data-theme="light"] #emptyGuide .egP,html[data-theme="light"] #emptyGuide .egFt{color:#53645d}
+html[data-theme="light"] #emptyGuide .egBtns button{background:#e7ebe4;border-color:#c7cec5;color:#1f2b26}
+html[data-theme="light"] #emptyGuide .egBtns button:hover{border-color:#6f9182;background:#dde7df}
+html[data-theme="light"] #emptyGuide .egBtns button span{color:#60746b}
+#pourCtl{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:62;display:none;width:min(350px,calc(100% - 20px));padding:9px 10px 8px;background:#1b2023;border:1px solid #445150;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.32);color:#d6ded9}
+#pourCtl.on{display:block}
+#pourCtl .pcT{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px}
+#pourCtl .pcT b{color:#b7d0c2;font-weight:600}
+#pourCtl .pcT span:nth-child(2){flex:1;color:#9da9a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pourCtl .pcT #pcVal{font-family:var(--mono);color:#c4d3cb;min-width:34px;text-align:right}
+#pourCtl .pcR{display:flex;align-items:center;gap:7px}
+#pourCtl .pcR button,#pcStop{min-height:36px;padding:0 10px;border:1px solid #445150;border-radius:4px;background:#293235;color:#d4ddd8;font:12px var(--sans);cursor:pointer;white-space:nowrap}
+#pourCtl .pcR button:active,#pcStop:active{background:#35423e}
+#pcRange{flex:1;min-width:0;accent-color:#86aa9c;height:28px}
+#pcStop{display:block;width:100%;min-height:34px;margin-top:7px;background:#31433c;border-color:#587466;color:#dfeae3}
+@media(max-width:600px){#pourCtl{bottom:62px;width:calc(100% - 18px);padding:8px 9px 7px}#pourCtl .pcR button{min-height:40px}#pcStop{min-height:38px}}
+@media(max-height:480px) and (orientation:landscape){#pourCtl{bottom:54px;width:min(330px,60vw);padding:6px 8px}#pourCtl .pcT{margin-bottom:3px}#pourCtl .pcR button{min-height:30px}#pcStop{min-height:30px;margin-top:4px}#emptyGuide{top:50%;width:min(400px,50vw);padding:9px 11px;gap:5px}#emptyGuide .egH b{font-size:12px}#emptyGuide .egP{display:none}#emptyGuide .egBtns{gap:4px}#emptyGuide .egBtns button{min-height:28px;padding:3px 7px}#emptyGuide .egFt{display:none}}
 </style>
 <div class="cb-mask" id="cbM-upd"><div class="cb-box">
-<button class="cb-close" onclick="cbAck()">×</button>
-<h2>更新纲要 · 1.0.2 测试线</h2>
-<p>本周主要收拾数据条和试剂栏，反应计算逻辑没动。</p>
-<h4>新增 / 回归</h4>
-<ul>
-<li>公开站同步测试版已有的搜索框与四类筛选（试剂 / 器皿 / 工具 / 其他）。</li>
-<li>搅拌棒、药匙整理回工具架（现有版本已存在，本次只做取用与搅拌展示，不参与反应判定）。</li>
-<li>首页增加更新公告和打赏入口。</li>
-</ul>
-<h4>本次不动</h4>
-<ul>
-<li>反应判定逻辑与现有反应库保持不变。</li>
-<li>登录云存档、广场等功能仅保留在完整站，公开页不带。</li>
-</ul>
-<p style="color:#8a958f">当前为 1.0.2 测试线说明，完整版本以后台双钥递增为准。</p>
-<div style="text-align:center;margin-top:16px"><button class="cb-btn pri" style="padding:8px 28px;font-size:13px" onclick="cbAck()">知道了</button></div>
-</div></div>
-<div class="cb-mask" id="cbM-tip"><div class="cb-box">
 <button class="cb-close" onclick="cbClose()">×</button>
-<h2>打赏支持</h2>
-<p>这个站是课余自己做的，服务器和域名都是自费。觉得有用可以打赏一点，多少都行，不打赏也照常用。</p>
-<div class="cb-pay"><button class="on" data-pay="wx">微信</button><button data-pay="ali">支付宝</button></div>
-<div class="cb-amt" id="cbAmt"><button data-v="1">¥1</button><button class="on" data-v="3">¥3</button><button data-v="5">¥5</button><button data-v="10">¥10</button></div>
-<div class="cb-qr">收款码占位<br>替换为作者本人的<br>微信 / 支付宝收款码图片</div>
-<p style="text-align:center;color:#8a958f">谢谢支持，收款码待替换；当前面板不产生真实收款。</p>
+<h2>更新说明 · 公开页</h2>
+<p>当前公开页为精简版，反应计算逻辑没有改动，主要补了上手引导和手机操作。</p>
+<h4>当前版本</h4>
+<ul>
+<li>公开页显示 49 种教材常见试剂、200 多条反应规则。</li>
+<li>已接回搜索框与四类筛选（试剂 / 器皿 / 工具 / 其他）。</li>
+<li>首屏空白时提供一键示例；手机可点选试剂再点容器，倒液可用滑杆调倾角。</li>
+<li>顶部「存档」可导出、导入实验存档；游客进度同时在本机留两份备份。</li>
+</ul>
+<h4>说明</h4>
+<ul>
+<li>登录、云存档、广场等功能只保留在完整站，公开页不带。</li>
+<li>页面版本号以左上角加载页和右上角显示为准，正式版本以后台双钥递增为准。</li>
+</ul>
+</div></div>
+<div class="cb-mask" id="cbM-save"><div class="cb-box">
+<button class="cb-close" onclick="cbClose()">×</button>
+<h2>本机存档</h2>
+<p>游客模式的实验进度只保存在当前浏览器里。清理缓存或换设备后可能丢失，可以把存档导出成文件保存；换设备后再导入即可恢复。</p>
+<div class="cb-saveRow">
+<button class="cb-btn pri" id="cbExportBtn" type="button">导出存档文件</button>
+<label class="cb-btn" for="cbImportFile" role="button" tabindex="0">导入存档文件</label>
+<input id="cbImportFile" type="file" accept=".json,application/json" style="display:none"/>
+</div>
+<p class="cb-note">浏览器里还会自动在 IndexedDB 留一份备份，降低 localStorage 被清理时丢失的概率。</p>
+<p class="cb-status" id="cbSaveStatus"></p>
 </div></div>
 <script id="cb-inject">
 (function(){
   var hd=document.querySelector('header');
   if(hd && !document.querySelector('.cb-tools')){
     var box=document.createElement('div');box.className='cb-tools';
-    var b1=document.createElement('button');b1.className='cb-btn';b1.textContent='更新公告';b1.onclick=function(){cbOpen('upd')};
-    var b2=document.createElement('button');b2.className='cb-btn pri';b2.textContent='打赏支持';b2.onclick=function(){cbOpen('tip')};
+    var b1=document.createElement('button');b1.className='cb-btn';b1.textContent='更新说明';b1.onclick=function(){cbOpen('upd')};
+    var b2=document.createElement('button');b2.className='cb-btn pri';b2.textContent='存档';b2.onclick=function(){cbOpen('save')};
     box.appendChild(b1);box.appendChild(b2);
     var st=hd.querySelector('.stats');
     if(st) hd.insertBefore(box,st); else hd.appendChild(box);
   }
-  document.querySelectorAll('.cb-pay button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.cb-pay button').forEach(function(x){x.classList.toggle('on',x===b)})}});
-  document.querySelectorAll('#cbAmt button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#cbAmt button').forEach(function(x){x.classList.toggle('on',x===b)})}});
   document.querySelectorAll('.cb-mask').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)cbClose()})});
   window.cbOpen=function(k){var el=document.getElementById('cbM-'+k);if(el)el.classList.add('on')};
   window.cbClose=function(){document.querySelectorAll('.cb-mask').forEach(function(m){m.classList.remove('on')})};
-  window.cbAck=function(){cbClose();try{localStorage.setItem('cb_ack_102','1')}catch(e){}};
-  try{if(!localStorage.getItem('cb_ack_102')){setTimeout(function(){cbOpen('upd')},600)}}catch(e){setTimeout(function(){cbOpen('upd')},600)}
+  var ex=document.getElementById('cbExportBtn');
+  if(ex) ex.onclick=function(){
+    try{ var fn=exportSave(); var st=document.getElementById('cbSaveStatus'); if(st) st.textContent='已导出：'+fn; try{toast('存档已导出为文件')}catch(e){} }
+    catch(e){ try{toast('导出失败',true)}catch(e2){} }
+  };
+  var inf=document.getElementById('cbImportFile');
+  if(inf) inf.onchange=function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    var st=document.getElementById('cbSaveStatus');
+    importSaveFile(f,function(ok,msg){
+      if(st) st.textContent=msg;
+      try{ toast(msg,!ok); }catch(e2){}
+      if(ok) setTimeout(function(){ cbClose(); }, 500);
+    });
+    e.target.value='';
+  };
+  var pc=document.getElementById('pourCtl'), rg=document.getElementById('pcRange');
+  if(pc&&rg){
+    pc.addEventListener('pointerdown',function(e){e.stopPropagation();});
+    pc.addEventListener('pointermove',function(e){e.stopPropagation();});
+    pc.addEventListener('pointerup',function(e){e.stopPropagation(); if(state.pour) state.pour.hudDrag=false;});
+    rg.addEventListener('input',function(){ setPourTarget(Number(rg.value)/100); });
+    rg.addEventListener('pointerdown',function(){ if(state.pour) state.pour.hudDrag=true; });
+    document.getElementById('pcLess').onclick=function(){ if(state.pour) setPourTarget(state.pour.target-.15); };
+    document.getElementById('pcMore').onclick=function(){ if(state.pour) setPourTarget(state.pour.target+.15); };
+    document.getElementById('pcStop').onclick=function(){ if(state.pour) stopPour(); };
+  }
 })();
 </script>
-
 
 <script id="cb-track">
 (function(){
