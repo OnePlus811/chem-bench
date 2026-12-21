@@ -1528,6 +1528,35 @@ html[data-theme="light"] .stats span{color:#606d66!important;}
 #cbGuard b{display:block;font-size:18px;margin-bottom:8px;color:#ff6b6b;}
 #cbGuard span{font-size:13px;color:#93a4b4;line-height:1.7;}
 </style>
+
+<style id="cf-public-ui-three-categories">
+/* Public workbench UI only. Preserve existing SVG art, canvas and engine. */
+#emptyGuide{display:none!important}
+#shelfScroll [hidden]{display:none!important}
+html:not([data-theme="light"]) body{background:#11171b!important}
+html:not([data-theme="light"]) header{background:#1a2126!important;border-color:#344148!important}
+html:not([data-theme="light"]) #shelfPanel{background:#1a2126!important;border-color:#344148!important}
+html:not([data-theme="light"]) #shelfPanel .pHead{background:#1a2126!important;border-color:#344148!important}
+html:not([data-theme="light"]) #gptSearchBox{background:#141c20!important;border:1px solid #38464c!important;border-radius:5px!important}
+html:not([data-theme="light"]) #gptCat{border-color:#334046!important}
+html:not([data-theme="light"]) #gptCat button.on{background:#253632!important;color:#bce0d1!important;border-bottom-color:#97c7b6!important}
+html:not([data-theme="light"]) #shelfScroll .cell{background:#20292e!important;border:1px solid #344148!important;border-radius:5px!important}
+html:not([data-theme="light"]) #shelfScroll .cell:hover{background:#293c37!important;border-color:#89b7a6!important}
+html:not([data-theme="light"]) #shelfScroll .cell span{color:#d4dfdd!important}
+html:not([data-theme="light"]) #benchBox,html:not([data-theme="light"]) #benchCv{background:#12191d!important}
+html:not([data-theme="light"]) #gptBar,html:not([data-theme="light"]) #zoomCtl{background:#1d272c!important;border-color:#3c4c52!important;border-radius:6px!important}
+html:not([data-theme="light"]) header .cb-btn{background:#232c31!important;border-color:#3b4a51!important;border-radius:5px}
+html:not([data-theme="light"]) header .cb-btn.pri{background:#293e38!important;border-color:#52766b!important;color:#c4e1d6!important}
+@media(min-width:901px){
+  #shelfScroll .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:13px}
+  #shelfScroll .cell{min-height:84px;padding:5px 3px}
+  #shelfScroll .cell .art{min-height:42px}
+  #shelfScroll .cell .artSVG{width:38px;height:48px}
+  #shelfScroll .cell span{font-size:10px!important;line-height:1.3;height:auto;min-height:20px}
+  #shelfScroll .secTitle{font-size:11px!important;letter-spacing:.6px}
+  #gptCat button{font-size:12px!important;min-height:36px}
+}
+</style>
 </head>
 <body><noscript><div class="nosNotice"><b>无机化学工作台需要启用 JavaScript</b><p>本站实验台使用脚本实时计算反应与绘制器材。请在浏览器设置中开启 JavaScript 后刷新页面；桌面浏览器和手机均可使用。</p></div></noscript><div aria-hidden="true" id="z99x" style="display:none"><span id="z00x"></span><span id="z01x"></span><span id="z02x"></span><span id="z03x"></span><span id="z04x"></span><span id="z05x"></span><span id="z06x"></span><span id="z07x"></span><span id="z08x"></span><span id="z09x"></span><span id="z10x"></span><span id="z11x"></span><span id="z12x"></span><span id="z13x"></span><span id="z14x"></span><span id="z15x"></span><span id="z16x"></span><span id="z17x"></span><span id="z18x"></span><span id="z19x"></span><span id="z20x"></span><span id="z21x"></span><span id="z22x"></span><span id="z23x"></span><span id="z24x"></span><span id="z25x"></span><span id="z26x"></span><span id="z27x"></span><span id="z28x"></span><span id="z29x"></span><span id="z30x"></span><span id="z31x"></span><span id="z32x"></span><span id="z33x"></span><span id="z34x"></span><span id="z35x"></span><span id="z36x"></span><span id="z37x"></span><span id="z38x"></span><span id="z39x"></span><span id="z40x"></span><span id="z41x"></span><span id="z42x"></span><canvas id="z43x"></canvas><span id="z44x"></span><span id="z45x"></span><span id="z46x"></span><span id="z47x"></span><span id="z48x"></span><span id="z49x"></span></div>
 <div id="splash">
@@ -1585,8 +1614,7 @@ html[data-theme="light"] .stats span{color:#606d66!important;}
 <div id="gptCat">
 <button data-cat="reagent" class="on">试剂</button>
 <button data-cat="vessel">器皿</button>
-<button data-cat="tool">工具</button>
-<button data-cat="all">其他</button>
+<button data-cat="tool">其他</button>
 </div>
 <div id="shelfScroll">
 <div class="secTitle">反 应 容 器 · 无 限 取 用</div>
@@ -6326,46 +6354,37 @@ renderShelf();
   if(!sc||!search||!catBox) return;
   let cat='reagent';
   function applyCat(){
-    const titles=Array.from(sc.querySelectorAll(':scope > .secTitle'));
-    const toolsV=document.getElementById('toolsV');
-    const shelf=document.getElementById('shelf');
-    const titleTools=titles[0]||null;
-    const titleReagent=titles[titles.length-1]||null;
-    const hasTool=cat==='all'||cat==='tool';
-    const hasVessel=cat==='all'||cat==='vessel';
-    const hasReagent=cat==='all'||cat==='reagent';
-    if(titleTools) titleTools.style.display=(hasTool||hasVessel)?'':'none';
-    if(titleReagent) titleReagent.style.display=hasReagent?'':'none';
-    if(toolsV){
-      toolsV.style.display=(hasTool||hasVessel)?'':'none';
-      toolsV.querySelectorAll('.cell').forEach(el=>{
-        const isV=el.dataset.kind==='vessel';
-        el.style.display=((isV?hasVessel:hasTool))?'':'none';
-      });
-    }
-    if(shelf) shelf.style.display=hasReagent?'':'none';
+    search.placeholder=cat==='reagent'?'搜索试剂...':cat==='vessel'?'搜索器皿...':'搜索其他...';
   }
   function filterCells(){
     const qv=(search.value||'').trim().toLowerCase();
+    const allowed=cat==='reagent'?'reagent':cat==='vessel'?'vessel':'tool';
+    const shelf=document.getElementById('shelf');
     sc.querySelectorAll('.cell').forEach(el=>{
-      const hit=!qv||(el.textContent||'').toLowerCase().indexOf(qv)>=0;
-      el.style.visibility=hit?'':'hidden';
-      el.style.pointerEvents=hit?'':'none';
+      const hit=(!qv||(el.textContent||'').toLowerCase().includes(qv))&&el.dataset.kind===allowed;
+      el.hidden=!hit;
+      el.style.removeProperty('display');
+      el.style.removeProperty('visibility');
+      el.style.removeProperty('pointer-events');
     });
-    // 分类标题下当前无可显示卡片时隐藏标题，避免空列表
-    let lastGrid=null;
-    Array.from(sc.children).forEach(node=>{
-      if(node.classList.contains('grid')){ lastGrid=node; }
-      else if(node.classList.contains('secTitle')){
-        const next=node.nextElementSibling;
-        if(next&&next.classList.contains('grid')) lastGrid=next; else lastGrid=null;
+    function setGroup(grid){
+      if(!grid)return;
+      const visible=Array.from(grid.querySelectorAll('.cell')).some(el=>!el.hidden);
+      grid.hidden=!visible;
+      const title=grid.previousElementSibling;
+      if(title&&title.classList.contains('secTitle')){
+        title.hidden=!visible;
+        if(grid.id==='toolsV'||grid.id==='toolsP')title.textContent=cat==='vessel'?'反应容器 · 无限取用':'工具及其他 · 无限取用';
       }
-      if(lastGrid&&node.classList.contains('secTitle')){
-        const cells=Array.from(lastGrid.querySelectorAll('.cell'));
-        const anyVisible=cells.some(c=>c.style.display!=='none'&&c.style.visibility!=='hidden');
-        node.style.visibility=anyVisible?'':'hidden';
-      }
-    });
+    }
+    setGroup(document.getElementById('toolsV'));
+    setGroup(document.getElementById('toolsP'));
+    if(shelf){
+      shelf.querySelectorAll('.grid').forEach(setGroup);
+      shelf.hidden=cat!=='reagent'||!Array.from(shelf.querySelectorAll('.cell')).some(el=>!el.hidden);
+      const title=shelf.previousElementSibling;
+      if(title&&title.classList.contains('secTitle'))title.hidden=shelf.hidden;
+    }
   }
   catBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     cat=b.dataset.cat;
