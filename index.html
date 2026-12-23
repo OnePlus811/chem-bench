@@ -6671,7 +6671,7 @@ html[data-theme="light"] #emptyGuide .egBtns button span{color:#60746b}
 @media(max-height:480px) and (orientation:landscape){#pourCtl{bottom:54px;width:min(330px,60vw);padding:6px 8px}#pourCtl .pcT{margin-bottom:3px}#pourCtl .pcR button{min-height:30px}#pcStop{min-height:30px;margin-top:4px}#emptyGuide{top:50%;width:min(400px,50vw);padding:9px 11px;gap:5px}#emptyGuide .egH b{font-size:12px}#emptyGuide .egP{display:none}#emptyGuide .egBtns{gap:4px}#emptyGuide .egBtns button{min-height:28px;padding:3px 7px}#emptyGuide .egFt{display:none}}
 </style>
 <style id="cb-102-css">
-/* 1.0.2：顶栏统计、分类数量、空搜索提示与公告/打赏弹窗 */
+/* 1.0.2：顶栏统计、分类数量、空搜索提示与更新公告弹窗 */
 body.lite header .stats,header .stats{display:flex!important;align-items:center;gap:5px!important;margin-right:0!important;flex:none;}
 body.lite header .stats span,header .stats span{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;
   padding:3px 6px!important;font-size:9.5px!important;line-height:1.25;letter-spacing:0!important;border-radius:2px!important;
@@ -6693,12 +6693,6 @@ body.lite header .stats b,header .stats b{font-size:11px!important;color:#b4cbbf
 #cbM-upd .cb-ack{min-width:150px;padding:9px 26px;border-radius:3px;background:#354a41;
   border:1px solid #6f9483;color:#e1eee6;font:13px var(--sans);cursor:pointer;letter-spacing:.5px;}
 #cbM-upd .cb-ack:hover{background:#40594d;}
-#cbM-tip .cb-box{width:min(520px,94vw);padding:22px 24px 20px;}
-#cbM-tip .cb-box h2{font-size:18px;}
-#cbM-tip .cb-tipBox{margin:12px 0;padding:12px 14px;border:1px dashed #465457;border-radius:4px;
-  background:#1b2123;display:flex;flex-direction:column;gap:6px;}
-#cbM-tip .cb-tipBox b{font-size:13px;color:#cfdcd4;}
-#cbM-tip .cb-tipBox span{font-size:12px;line-height:1.75;color:#9ca9a3;}
 @media(max-width:600px){
   body.lite header,header{gap:4px!important;padding:0 6px!important;}
   .brand{gap:4px!important;}
@@ -6718,26 +6712,16 @@ body.lite header .stats b,header .stats b{font-size:11px!important;color:#b4cbbf
 <div class="cb-mask" id="cbM-upd"><div class="cb-box">
 <button class="cb-close" onclick="cbAckUpd()" aria-label="关闭">×</button>
 <h2>更新纲要 · 1.0.2</h2>
-<p class="cb-lead">1.0.2：公开站恢复搜索框与四类筛选，补试剂量统计，试剂分类更清晰，搅拌棒、药匙归位，更新公告与打赏入口同步上线。</p>
+<p class="cb-lead">1.0.2：公开站恢复搜索框与四类筛选，补试剂量统计，试剂分类更清晰，搅拌棒、药匙归位，更新公告同步上线。</p>
 <ul>
 <li>公开站恢复搜索框与「试剂 / 器皿 / 工具 / 其他」四类筛选，搜索“硫酸铜”可直接命中。</li>
 <li>顶栏在「器皿」「反应」基础上补齐「试剂量」，随台面变化增量更新。</li>
 <li>试剂栏按酸、碱、盐溶液、金属、固体、气体、指示剂、其他分组，并标出每组数量。</li>
 <li>搅拌棒、药匙整理回工具架：只做取用与搅拌展示，不参与反应判定。</li>
-<li>进站自动弹出本更新纲要；顶栏保留「更新公告」「打赏支持」入口。</li>
+<li>进站自动弹出本更新纲要；顶栏保留「更新公告」入口。</li>
 </ul>
 <p class="cb-note">点“知道了”后本次不再打扰；页面版本号保持 1.0.0。</p>
 <div class="cb-ackRow"><button class="cb-ack" type="button" onclick="cbAckUpd()">知道了</button></div>
-</div></div>
-<div class="cb-mask" id="cbM-tip"><div class="cb-box">
-<button class="cb-close" onclick="cbClose()" aria-label="关闭">×</button>
-<h2>打赏支持</h2>
-<p>这个站是自己课余做的，服务器和域名都是自费。觉得有用可以打赏一点，多少都行，不打赏也照常用。</p>
-<div class="cb-tipBox">
-<b>在线收款暂未开通</b>
-<span>收款主体与渠道确认前，这里不放收款码、不接收任何转账。先把这个站分享给需要的同学，就是最大的支持。</span>
-</div>
-<p class="cb-note">打赏完全自愿，不影响任何功能使用。</p>
 </div></div>
 <div class="cb-mask" id="cbM-save"><div class="cb-box">
 <button class="cb-close" onclick="cbClose()">×</button>
@@ -6757,13 +6741,12 @@ body.lite header .stats b,header .stats b{font-size:11px!important;color:#b4cbbf
   if(hd && !document.querySelector('.cb-tools')){
     var box=document.createElement('div');box.className='cb-tools';
     var b1=document.createElement('button');b1.className='cb-btn';b1.textContent='更新公告';b1.onclick=function(){cbOpen('upd')};
-    var bTip=document.createElement('button');bTip.className='cb-btn pri';bTip.textContent='打赏支持';bTip.onclick=function(){cbOpen('tip')};
     var b2=document.createElement('button');b2.className='cb-btn';b2.textContent='存档';b2.onclick=function(){cbOpen('save')};
-    box.appendChild(b1);box.appendChild(bTip);box.appendChild(b2);
+    box.appendChild(b1);box.appendChild(b2);
     var st=hd.querySelector('.stats');
     if(st) st.insertAdjacentElement('afterend',box); else hd.appendChild(box);
   }
-  window.cbOpen=function(k){var el=document.getElementById('cbM-'+k);if(el)el.classList.add('on')};
+  window.cbOpen=function(k){if(k!=='upd'&&k!=='save') return;var el=document.getElementById('cbM-'+k);if(el)el.classList.add('on')};
   window.cbClose=function(){document.querySelectorAll('.cb-mask').forEach(function(m){m.classList.remove('on')})};
   window.cbAckUpd=function(){
     try{ sessionStorage.setItem('cb_ack_102','1'); }catch(e){}
