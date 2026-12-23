@@ -1,5 +1,4 @@
 name: deploy-notip
-globally: false
 on:
   push:
     paths:
