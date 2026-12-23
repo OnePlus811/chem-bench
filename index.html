@@ -3,6 +3,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
+<link rel="icon" href="data:,"/>
 <meta name="author" content="长风正当时"/>
 <meta name="copyright" content="Copyright 2026 长风正当时 · CHEM BENCH. All rights reserved."/>
 <!-- CHEM BENCH 版权所有 © 2026 长风正当时 · 特征码 CHEM-e7f97aa450b5e8ed · 禁止复制搬运 -->
@@ -1558,6 +1559,7 @@ html[data-theme="light"] .stats span{color:#606d66!important;}
 <div class="stats">
 <span>器皿 <b id="stObj">0</b></span>
 <span>反应 <b id="stRx">0</b></span>
+<span>试剂量 <b id="stRe">0</b></span>
 </div>
 <div class="perf">
 <span>选项B</span>
@@ -1586,15 +1588,18 @@ html[data-theme="light"] .stats span{color:#606d66!important;}
 <button data-cat="reagent" class="on">试剂</button>
 <button data-cat="vessel">器皿</button>
 <button data-cat="tool">工具</button>
-<button data-cat="all">其他</button>
+<button data-cat="other">其他</button>
 </div>
 <div id="shelfScroll">
-<div class="secTitle">反 应 容 器 · 无 限 取 用</div>
+<div class="secTitle" data-sec="vessel">反 应 容 器 · 无 限 取 用</div>
 <div class="grid" id="toolsV"></div>
-<div class="secTitle">杂 物 · 无 限 取 用</div>
-<div class="grid" id="toolsP"></div>
-<div class="secTitle">试 剂</div>
+<div class="secTitle" data-sec="tool">工 具 · 无 限 取 用</div>
+<div class="grid" id="toolsT"></div>
+<div class="secTitle" data-sec="other">其 他 器 材 · 无 限 取 用</div>
+<div class="grid" id="toolsO"></div>
+<div class="secTitle" data-sec="reagent">试 剂</div>
 <div id="shelf"></div>
+<div id="shelfEmpty">没有找到匹配的试剂或器材</div>
 </div>
 </aside>
 <div id="benchBox">
@@ -2574,7 +2579,7 @@ const TOOLS = [
   {id:'T_splint',mode:'object',ot:'splint',n:'小木条'},
   {id:'T_spoon',mode:'object',ot:'spoon',n:'燃烧匙'},
   {id:'T_pipe',mode:'object',ot:'pipe',n:'导管'},
-  {id:'T_rod',mode:'object',ot:'rod',n:'玻璃棒'},
+  {id:'T_rod',mode:'object',ot:'rod',n:'搅拌棒'},
   {id:'T_drop',mode:'object',ot:'dropper',n:'胶头滴管'},
   {id:'T_tweezers',mode:'act',act:'tweezers',n:'镊子'},
   {id:'T_spatula',mode:'act',act:'spatula',n:'药匙'},
@@ -2913,7 +2918,7 @@ function setZoom(z,cx,cy){
     e.preventDefault();
     zoom=1;panX=0;panY=0;layoutBench();
   });
-  window.addEventListener('resize',()=>{ setTimeout(()=>{ try{ layoutBench(); }catch(e){} },80); });
+  window.addEventListener('resize',()=>{ invalidatePerfCache(); setTimeout(()=>{ try{ layoutBench(); }catch(e){} },80); });
   let pinch=null;
   cv.addEventListener('touchstart',e=>{
     if(e.touches.length===2){
@@ -3755,6 +3760,17 @@ function triggerDanger(v,r){
   dangerBand(d);
 }
 
+const _fxSprites={};
+/* 同色粒子共用一张预渲染光斑，省掉每帧每颗粒子的 createRadialGradient */
+function fxSprite(c){
+  if(_fxSprites[c]) return _fxSprites[c];
+  const S=64,cn=document.createElement('canvas'); cn.width=cn.height=S;
+  const g2=cn.getContext('2d');
+  const rg=g2.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);
+  rg.addColorStop(0,c); rg.addColorStop(.45,c+'aa'); rg.addColorStop(1,'rgba(0,0,0,0)');
+  g2.fillStyle=rg; g2.fillRect(0,0,S,S);
+  _fxSprites[c]=cn; return cn;
+}
 function drawFx(){
   if(!state.fx.length) return;
   ctx.save();
@@ -3762,47 +3778,67 @@ function drawFx(){
   for(const p of state.fx){
     const a=Math.max(0,Math.min(1,p.life));
     ctx.globalAlpha=a*.9;
-    const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.6);
-    g.addColorStop(0,p.c); g.addColorStop(.45,p.c+'aa'); g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=g;
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.6,0,7); ctx.fill();
+    const sp=fxSprite(p.c);
+    const d=p.r*2.6*2;
+    ctx.drawImage(sp,p.x-d/2,p.y-d/2,d,d);
   }
   ctx.restore();
 }
 
-function drawBench(t){
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,cw,ch);
-  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
-
-  const vb=Math.max(BH,(ch-oy)/scale);
-  const day=isDay();
+/* 台面静态背景（天空/地面/网格/地平线）缓存成离屏图层：
+   原来每帧都要重建渐变、重画 29 条竖网格 + 16 条横网格，静止时完全是浪费。 */
+let _bgLayer=null,_bgKey='';
+function paintBenchBg(g2,day,vb,floorY){
   if(day){
-    const bg=ctx.createLinearGradient(0,-200,0,vb);
+    const bg=g2.createLinearGradient(0,-200,0,vb);
     bg.addColorStop(0,'#f4f9fc');bg.addColorStop(.55,'#e6eff6');bg.addColorStop(1,'#d3e2ec');
-    ctx.fillStyle=bg;ctx.fillRect(-1200,-1200,BW+2400,vb+3600);
+    g2.fillStyle=bg;g2.fillRect(-1200,-1200,BW+2400,vb+3600);
   }
-
-  const floorY=372;
-  const fg=ctx.createLinearGradient(0,floorY,0,vb);
+  const fg=g2.createLinearGradient(0,floorY,0,vb);
   if(day){ fg.addColorStop(0,'#c3d6e2');fg.addColorStop(1,'#9fb8c9'); }
   else { fg.addColorStop(0,'#15191c');fg.addColorStop(1,'#101316'); }
-  ctx.fillStyle=fg;ctx.fillRect(-1200,floorY,BW+2400,vb-floorY+1200);
+  g2.fillStyle=fg;g2.fillRect(-1200,floorY,BW+2400,vb-floorY+1200);
 
-  ctx.strokeStyle=day?'rgba(30,70,100,.13)':'rgba(130,150,160,.055)';
-  ctx.lineWidth=1;
+  g2.strokeStyle=day?'rgba(30,70,100,.13)':'rgba(130,150,160,.055)';
+  g2.lineWidth=1;
   for(let i=-3;i<=25;i++){
     const x=i*(BW/22);
-    ctx.beginPath();ctx.moveTo(x,floorY);ctx.lineTo(x-(x-BW/2)*.22,vb);ctx.stroke();
+    g2.beginPath();g2.moveTo(x,floorY);g2.lineTo(x-(x-BW/2)*.22,vb);g2.stroke();
   }
   for(let i=0;i<16;i++){
-    const p=i/10;
-    const y=floorY+(vb-floorY)*Math.pow(p,1.7);
+    const pp=i/10;
+    const y=floorY+(vb-floorY)*Math.pow(pp,1.7);
     if(y>vb) break;
-    ctx.beginPath();ctx.moveTo(-1200,y);ctx.lineTo(BW+1200,y);ctx.stroke();
+    g2.beginPath();g2.moveTo(-1200,y);g2.lineTo(BW+1200,y);g2.stroke();
   }
-  ctx.strokeStyle=day?'rgba(30,70,100,.30)':'rgba(120,150,165,.16)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(0,floorY);ctx.lineTo(BW,floorY);ctx.stroke();
+  g2.strokeStyle=day?'rgba(30,70,100,.30)':'rgba(120,150,165,.16)';g2.lineWidth=2;
+  g2.beginPath();g2.moveTo(0,floorY);g2.lineTo(BW,floorY);g2.stroke();
+}
+function benchBgLayer(day,vb,floorY){
+  const key=[day?1:0,dpr,scale.toFixed(3),ox.toFixed(1),oy.toFixed(1),vb.toFixed(1),BW,cv.width,cv.height].join('|');
+  if(_bgLayer&&_bgKey===key&&_bgLayer.width===cv.width&&_bgLayer.height===cv.height) return _bgLayer;
+  if(!_bgLayer||_bgLayer.width!==cv.width||_bgLayer.height!==cv.height){
+    _bgLayer=document.createElement('canvas');
+    _bgLayer.width=cv.width;_bgLayer.height=cv.height;
+    _bgKey='';
+  }
+  const g2=_bgLayer.getContext('2d');
+  g2.setTransform(1,0,0,1,0,0);
+  g2.clearRect(0,0,_bgLayer.width,_bgLayer.height);
+  g2.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+  paintBenchBg(g2,day,vb,floorY);
+  _bgKey=key;
+  return _bgLayer;
+}
+
+function drawBench(t){
+  const vb=Math.max(BH,(ch-oy)/scale);
+  const day=isDay();
+  const floorY=372;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(benchBgLayer(day,vb,floorY),0,0);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
 
   state.objects.filter(o=>o.kind==='stand').forEach(s=>drawStand(ctx,s,t));
   state.objects.filter(o=>o.kind==='lamp').forEach(l=>drawLamp(ctx,l,t));
@@ -3891,7 +3927,7 @@ function drawBench(t){
     ctx.fillText(L.txt,L.x,L.y+tbase);
   });
   state.objects.filter(o=>o.kind==='dropper'||o.kind==='rod').forEach(o=>{
-    const txt=o.kind==='rod'?'玻璃棒':'胶头滴管', isSel=(o.id===state.selected);
+    const txt=o.kind==='rod'?'搅拌棒':'胶头滴管', isSel=(o.id===state.selected);
     const tw=ctx.measureText(txt).width, ly=o.y+18*txtBoost, lx=o.kind==='rod'?o.x-4:o.x;
     ctx.fillStyle=day?'rgba(255,255,255,.80)':'rgba(8,16,22,.60)';
     ctx.strokeStyle=isSel?'rgba(94,234,212,.55)':(day?'rgba(40,80,110,.22)':'rgba(150,190,210,.18)');
@@ -3907,19 +3943,25 @@ function drawBench(t){
 }
 
 let last=performance.now(), acc=0;
+let _touchCache=null,_tierCache=null;
 function isTouchScreen(){
-  try{ return matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0 || window.innerWidth<=820; }
-  catch(e){ return window.innerWidth<=820; }
+  if(_touchCache!==null) return _touchCache;
+  try{ _touchCache=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0||window.innerWidth<=820; }
+  catch(e){ _touchCache=window.innerWidth<=820; }
+  return _touchCache;
 }
+function invalidatePerfCache(){ _touchCache=null; _tierCache=null; }
+/* 每帧都算一遍太浪费：结果缓存，窗口尺寸/性能档位变化时失效 */
 function tier(){
+  if(_tierCache) return _tierCache;
   const P={low:{dpr:1,parts:.3,glow:false,fps:30},mid:{dpr:1.5,parts:.7,glow:true,fps:60},high:{dpr:2,parts:1,glow:true,fps:60}};
   const t=P[state.perf]||P.mid;
   if(isTouchScreen()){
     const dev=window.devicePixelRatio||2;
-    const cap=state.perf==='low'?1.9:2.6;
-    return Object.assign({},t,{dpr:Math.min(dev,cap)});
-  }
-  return t;
+    const cap=state.perf==='low'?1.6:2.2;
+    _tierCache=Object.assign({},t,{dpr:Math.min(dev,cap)});
+  } else _tierCache=t;
+  return _tierCache;
 }
 function loop(now){
   const dt=Math.min(.06,(now-last)/1000);last=now;
@@ -4318,15 +4360,23 @@ function brandBottle(id){
   const el=document.createElement('div');
   el.className='cell';
   el.innerHTML='<div class="art">'+bottleHTML(id)+'</div><b class="fml">'+(s.f||'')+'</b><span class="nm">'+s.n+'</span>'; el.dataset.kind='reagent';
+  el.dataset.search=(s.n+' '+(s.f||'')+' '+(s.cat||'')).toLowerCase();
   bindCell(el,()=>({mode:'reagent',id:s.id}),bottleHTML(id),42,56);
   return el;
+}
+
+function toolKind(t){
+  if(t.mode==='vessel') return 'vessel';
+  if(t.mode==='act'||t.ot==='rod'||t.ot==='spoon') return 'tool';
+  return 'other';
 }
 
 function brandTool(t){
   const el=document.createElement('div');
   el.className='cell';
   const key=t.mode==='vessel'?t.vt:(t.ot?t.ot:(t.act==='filter'?'paper':t.act));
-  el.innerHTML='<div class="art">'+(TOOLART[key]||'')+'</div><span>'+t.n+'</span>'; el.dataset.kind=(t.mode==='vessel'?'vessel':'tool');
+  el.innerHTML='<div class="art">'+(TOOLART[key]||'')+'</div><span>'+t.n+'</span>'; el.dataset.kind=toolKind(t);
+  el.dataset.search=t.n.toLowerCase();
   bindCell(el,()=>({mode:'tool',tool:t}),'<div class="gArt">'+(TOOLART[key]||'')+'</div>',56,50);
   return el;
 }
@@ -4457,32 +4507,43 @@ function showGhost(e,html,w,h){
 
 function renderTools(){
   const vBox=document.getElementById('toolsV');
-  const pBox=document.getElementById('toolsP');
-  vBox.innerHTML=''; if(pBox) pBox.innerHTML='';
+  const tBox=document.getElementById('toolsT');
+  const oBox=document.getElementById('toolsO');
+  if(!vBox||!tBox||!oBox) return;
+  vBox.innerHTML='';tBox.innerHTML='';oBox.innerHTML='';
   const keep=LITE
     ? ['V_beaker','V_tube','V_flask','V_jar','V_dish','V_cyl','T_lamp','T_tripod','T_gauze','T_stand','T_splint','T_spoon','T_match','T_tweezers','T_spatula','T_paper','T_funnel','T_cap','T_drop','T_rod']
     : null;
-  TOOLS.forEach(t=>{
-    if(keep&&keep.indexOf(t.id)<0) return;
-    if(LITE&&pBox){ vBox.appendChild(brandTool(t)); return; }
-    (t.mode==='vessel'?vBox:pBox).appendChild(brandTool(t));
+  const toolOrder=['T_rod','T_spatula','T_tweezers','T_drop','T_spoon'];
+  const picked=TOOLS.filter(t=>!keep||keep.indexOf(t.id)>=0);
+  const rank=t=>{
+    const k=toolKind(t);
+    if(k==='vessel') return 0;
+    if(k==='tool'){ const i=toolOrder.indexOf(t.id); return 10+(i<0?50:i); }
+    return 50;
+  };
+  picked.sort((a,b)=>rank(a)-rank(b));
+  picked.forEach(t=>{
+    const k=toolKind(t);
+    (k==='vessel'?vBox:k==='tool'?tBox:oBox).appendChild(brandTool(t));
   });
-  if(LITE){ document.querySelectorAll('#shelfScroll > .secTitle').forEach((el,i)=>{ if(i===1) el.remove(); }); }
 }
 
 function renderShelf(){
   const box=document.getElementById('shelf');
   box.innerHTML='';
-  const cats=['气体','酸','碱','盐溶液','金属','固体','指示剂','其他'];
+  const cats=['酸','碱','盐溶液','金属','固体','气体','指示剂','其他'];
   cats.forEach(cat=>{
     const items=Object.values(SUB).filter(s=>s.cat===cat&&!s.hidden&&(!LITE||LITE_REAGENTS.has(s.id)));
     if(!items.length) return;
     const t=document.createElement('div');
     t.className='secTitle';
-    t.textContent=cat.split('').join(' ');
+    t.dataset.cat=cat;
+    t.innerHTML='<span>'+cat.split('').join(' ')+'</span><em>'+items.length+'</em>';
     box.appendChild(t);
     const g=document.createElement('div');
     g.className='grid';
+    g.dataset.cat=cat;
     items.forEach(s=>g.appendChild(brandBottle(s.id)));
     box.appendChild(g);
   });
@@ -4526,8 +4587,8 @@ window.addEventListener('pointermove',e=>{
   }else if(drag.mode==='obj'){
     const p=toVirtual(e.clientX,e.clientY);
     const o=drag.obj;
-    o.x=Math.max(-300,Math.min(BW+300,p.x+drag.dx));
-    o.y=Math.max(60,Math.min(BH+260,p.y+drag.dy));
+    o.x=p.x+drag.dx;
+    o.y=p.y+drag.dy;
     o._lift=Math.min(1,(o._lift||0)+.25);
     if(o.kind==='bottle'){
       const hi=state.objects.find(t=>t.kind==='vessel'&&
@@ -5157,14 +5218,9 @@ function coverVessel(v){
 
 function stirVessel(v){
   v.stir=1.1;
-  let dissolved=0;
-  Object.keys(v.contents).forEach(id=>{
-    const s=SUB[id];
-    if(!s||s.phase!=='s') return;
-    if(v.contents[id]>0.4){ v.contents[id]-=0.2; dissolved++; }
-  });
-  v.phen='用玻璃棒搅拌，溶液中的固体被搅起，固体表面不断更新'+(dissolved?'，颗粒逐渐变小、加快溶解':'')+'。';
-  v.eq='';v.eqT=2.5;
+  const solids=Object.keys(v.contents).filter(id=>SUB[id]&&SUB[id].phase==='s');
+  v.phen='用搅拌棒（玻璃棒）搅拌，溶液中的固体被搅起，颗粒逐渐变小、加快溶解'+(solids.length?'':'；液体沿同一方向轻轻搅动，混合更均匀')+'。';
+  v.eqT=2.5;
   toast('搅拌中');
   if(state.selected===v.id) renderInspector(v);
   saveScene();
@@ -5226,7 +5282,7 @@ function tweezer(v,toolName){
     Object.keys(state.pick).forEach(id=>addSub(v,id,state.pick[id]));
     state.pick=null;
     v.phen='用'+name+'把固体送到容器底部，固体沉入容器。';
-    resolve(v);
+    if(toolName!=='药匙') resolve(v);
     toast('已把固体放入'+VTNAME[v.vt]);
     if(state.selected===v.id) renderInspector(v);
     saveScene();
@@ -6015,12 +6071,31 @@ function saveNow(){
 }
 function saveScene(){
   clearTimeout(saveTimer);
+  updateStats();
   saveTimer=setTimeout(saveNow,300);
 }
+const statCache={obj:-1,rx:-1,re:-1};
+function reagentTotal(){
+  let amt=0;
+  for(const o of state.objects){
+    if(o.kind==='vessel'){
+      const c=o.contents||{};
+      for(const id in c){ const n=Number(c[id]); if(isFinite(n)) amt+=n; }
+      if(o.gas&&o.gas.amt) amt+=Number(o.gas.amt)||0;
+    }else if(o.kind==='bottle'){
+      amt+=1;
+    }
+  }
+  return Math.max(0,Math.round(amt));
+}
 function updateStats(){
-  const so=document.getElementById('stObj'),sr=document.getElementById('stRx');
-  if(so) so.textContent=state.objects.filter(o=>o.kind==='vessel').length;
-  if(sr) sr.textContent=state.history.length;
+  const so=document.getElementById('stObj'),sr=document.getElementById('stRx'),sre=document.getElementById('stRe');
+  const obj=state.objects.filter(o=>o.kind==='vessel').length;
+  const rx=state.history.length;
+  const re=reagentTotal();
+  if(so&&statCache.obj!==obj){ so.textContent=obj; statCache.obj=obj; }
+  if(sr&&statCache.rx!==rx){ sr.textContent=rx; statCache.rx=rx; }
+  if(sre&&statCache.re!==re){ sre.textContent=re; statCache.re=re; }
   if(typeof syncEmptyGuide==='function') syncEmptyGuide();
 }
 function applySceneData(d){
@@ -6138,7 +6213,7 @@ function detectPerf(){
   return 'mid';
 }
 function setPerf(p){
-  state.perf=p;
+  state.perf=p;invalidatePerfCache();
   document.querySelectorAll('#z54x button,#z50x button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   layoutBench();layoutNet();
   try{localStorage.setItem('inorg-bench-perf',p);}catch(e){}
@@ -6323,57 +6398,54 @@ renderShelf();
   const sc=document.getElementById('shelfScroll');
   const search=document.getElementById('gptSearch');
   const catBox=document.getElementById('gptCat');
+  const empty=document.getElementById('shelfEmpty');
   if(!sc||!search||!catBox) return;
+  const secs=[
+    {id:'vessel',title:sc.querySelector('.secTitle[data-sec="vessel"]'),box:document.getElementById('toolsV')},
+    {id:'tool',title:sc.querySelector('.secTitle[data-sec="tool"]'),box:document.getElementById('toolsT')},
+    {id:'other',title:sc.querySelector('.secTitle[data-sec="other"]'),box:document.getElementById('toolsO')},
+    {id:'reagent',title:sc.querySelector('.secTitle[data-sec="reagent"]'),box:document.getElementById('shelf')}
+  ];
+  const subs='₀₁₂₃₄₅₆₇₈₉';
+  const norm=s=>String(s||'').toLowerCase()
+    .replace(/[₀₁₂₃₄₅₆₇₈₉]/g,ch=>String(subs.indexOf(ch)))
+    .replace(/\s+/g,'');
   let cat='reagent';
-  function applyCat(){
-    const titles=Array.from(sc.querySelectorAll(':scope > .secTitle'));
-    const toolsV=document.getElementById('toolsV');
-    const shelf=document.getElementById('shelf');
-    const titleTools=titles[0]||null;
-    const titleReagent=titles[titles.length-1]||null;
-    const hasTool=cat==='all'||cat==='tool';
-    const hasVessel=cat==='all'||cat==='vessel';
-    const hasReagent=cat==='all'||cat==='reagent';
-    if(titleTools) titleTools.style.display=(hasTool||hasVessel)?'':'none';
-    if(titleReagent) titleReagent.style.display=hasReagent?'':'none';
-    if(toolsV){
-      toolsV.style.display=(hasTool||hasVessel)?'':'none';
-      toolsV.querySelectorAll('.cell').forEach(el=>{
-        const isV=el.dataset.kind==='vessel';
-        el.style.display=((isV?hasVessel:hasTool))?'':'none';
+  function setShow(el,on){ if(el) el.style.display=on?'':'none'; }
+  function apply(){
+    const q=norm(search.value);
+    const searching=!!q;
+    let anyVisible=false;
+    secs.forEach(s=>{
+      const active=searching||cat===s.id;
+      let matches=0;
+      if(s.box) s.box.querySelectorAll('.cell').forEach(el=>{
+        const hit=!searching||norm((el.dataset.search||'')+' '+(el.textContent||'')).indexOf(q)>=0;
+        el.style.visibility=hit?'':'hidden';
+        el.style.pointerEvents=hit?'':'none';
+        if(hit) matches++;
       });
-    }
-    if(shelf) shelf.style.display=hasReagent?'':'none';
-  }
-  function filterCells(){
-    const qv=(search.value||'').trim().toLowerCase();
-    sc.querySelectorAll('.cell').forEach(el=>{
-      const hit=!qv||(el.textContent||'').toLowerCase().indexOf(qv)>=0;
-      el.style.visibility=hit?'':'hidden';
-      el.style.pointerEvents=hit?'':'none';
+      const show=active&&(!searching||matches>0);
+      if(show) anyVisible=true;
+      setShow(s.title,show);
+      setShow(s.box,show);
     });
-    // 分类标题下当前无可显示卡片时隐藏标题，避免空列表
-    let lastGrid=null;
-    Array.from(sc.children).forEach(node=>{
-      if(node.classList.contains('grid')){ lastGrid=node; }
-      else if(node.classList.contains('secTitle')){
-        const next=node.nextElementSibling;
-        if(next&&next.classList.contains('grid')) lastGrid=next; else lastGrid=null;
-      }
-      if(lastGrid&&node.classList.contains('secTitle')){
-        const cells=Array.from(lastGrid.querySelectorAll('.cell'));
-        const anyVisible=cells.some(c=>c.style.display!=='none'&&c.style.visibility!=='hidden');
-        node.style.visibility=anyVisible?'':'hidden';
-      }
+    document.querySelectorAll('#shelf > .secTitle').forEach(t=>{
+      const g=t.nextElementSibling;
+      const show=!!(g&&Array.from(g.querySelectorAll('.cell')).some(el=>el.style.visibility!=='hidden'));
+      setShow(t,show);
+      if(g) setShow(g,show);
     });
+    if(empty) empty.style.display=anyVisible?'none':'block';
   }
   catBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    cat=b.dataset.cat;
+    cat=b.dataset.cat||'reagent';
+    if(search.value) search.value='';
     catBox.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-    applyCat(); filterCells();
+    apply();
   });
-  search.addEventListener('input',filterCells);
-  applyCat(); filterCells();
+  search.addEventListener('input',apply);
+  apply();
 })();
 const restored=loadScene();
 if(!restored){ initScene(); restoreFromIdb(); }
@@ -6413,7 +6485,8 @@ window.addEventListener('pointerdown',e=>{
     if(!inShelf&&e.target.id!=='benchCv') clearTapPick();
   }
 },true);
-window.addEventListener('resize',()=>{cvRect=null;},{passive:true});
+window.addEventListener('resize',()=>{cvRect=null;invalidatePerfCache();},{passive:true});
+window.addEventListener('orientationchange',()=>{invalidatePerfCache();},{passive:true});
 window.addEventListener('scroll',()=>{cvRect=null;},true);
 requestAnimationFrame(loop);
 requestAnimationFrame(zLoop);
@@ -6597,22 +6670,74 @@ html[data-theme="light"] #emptyGuide .egBtns button span{color:#60746b}
 @media(max-width:600px){#pourCtl{bottom:62px;width:calc(100% - 18px);padding:8px 9px 7px}#pourCtl .pcR button{min-height:40px}#pcStop{min-height:38px}}
 @media(max-height:480px) and (orientation:landscape){#pourCtl{bottom:54px;width:min(330px,60vw);padding:6px 8px}#pourCtl .pcT{margin-bottom:3px}#pourCtl .pcR button{min-height:30px}#pcStop{min-height:30px;margin-top:4px}#emptyGuide{top:50%;width:min(400px,50vw);padding:9px 11px;gap:5px}#emptyGuide .egH b{font-size:12px}#emptyGuide .egP{display:none}#emptyGuide .egBtns{gap:4px}#emptyGuide .egBtns button{min-height:28px;padding:3px 7px}#emptyGuide .egFt{display:none}}
 </style>
+<style id="cb-102-css">
+/* 1.0.2：顶栏统计、分类数量、空搜索提示与公告/打赏弹窗 */
+body.lite header .stats,header .stats{display:flex!important;align-items:center;gap:5px!important;margin-right:0!important;flex:none;}
+body.lite header .stats span,header .stats span{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;
+  padding:3px 6px!important;font-size:9.5px!important;line-height:1.25;letter-spacing:0!important;border-radius:2px!important;
+  background:#202629!important;border:1px solid #394247!important;color:#8d9995!important;}
+body.lite header .stats b,header .stats b{font-size:11px!important;color:#b4cbbf!important;}
+#shelfScroll .secTitle em{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:400;
+  color:#6d767c;margin-left:6px;letter-spacing:0;}
+#shelfEmpty{display:none;padding:22px 12px;text-align:center;font-size:11.5px;color:#7f8a90;
+  border:1px dashed #374045;border-radius:3px;background:#1b2023;}
+.cb-tools{display:flex;gap:4px;align-items:center;flex:none;}
+.cb-tools .cb-btn{margin-left:0;padding:5px 10px;font-size:11.5px;line-height:1.2;}
+#cbM-upd .cb-box{width:min(640px,94vw);padding:24px 26px 22px;}
+#cbM-upd .cb-box h2{font-size:20px;letter-spacing:.5px;margin-bottom:10px;}
+#cbM-upd .cb-lead{margin:0 0 12px;padding:10px 12px;border-left:3px solid #86aa9c;background:#1a2120;
+  color:#d9e4dd!important;font-size:14px!important;line-height:1.75!important;}
+#cbM-upd .cb-box ul{margin:8px 0 12px;padding-left:20px;}
+#cbM-upd .cb-box li{font-size:13px!important;line-height:1.85;color:#c0cac4;}
+#cbM-upd .cb-ackRow{display:flex;justify-content:center;margin-top:16px;}
+#cbM-upd .cb-ack{min-width:150px;padding:9px 26px;border-radius:3px;background:#354a41;
+  border:1px solid #6f9483;color:#e1eee6;font:13px var(--sans);cursor:pointer;letter-spacing:.5px;}
+#cbM-upd .cb-ack:hover{background:#40594d;}
+#cbM-tip .cb-box{width:min(520px,94vw);padding:22px 24px 20px;}
+#cbM-tip .cb-box h2{font-size:18px;}
+#cbM-tip .cb-tipBox{margin:12px 0;padding:12px 14px;border:1px dashed #465457;border-radius:4px;
+  background:#1b2123;display:flex;flex-direction:column;gap:6px;}
+#cbM-tip .cb-tipBox b{font-size:13px;color:#cfdcd4;}
+#cbM-tip .cb-tipBox span{font-size:12px;line-height:1.75;color:#9ca9a3;}
+@media(max-width:600px){
+  body.lite header,header{gap:4px!important;padding:0 6px!important;}
+  .brand{gap:4px!important;}
+  .brand b{font-size:9.5px!important;letter-spacing:0!important;}
+  .tabs button{padding:0 4px!important;font-size:9px!important;}
+  body.lite header .stats,header .stats{gap:2px!important;}
+  body.lite header .stats span,header .stats span{padding:2px 3px!important;font-size:8px!important;gap:2px;}
+  body.lite header .stats b,header .stats b{font-size:9px!important;}
+  .cb-tools{gap:2px!important;}
+  .cb-tools .cb-btn{padding:3px 5px!important;font-size:9px!important;}
+  #cbM-upd .cb-box{padding:18px 16px 16px;}
+  #cbM-upd .cb-box h2{font-size:17px;}
+  #cbM-upd .cb-lead{font-size:12.5px!important;padding:8px 10px;}
+  #cbM-upd .cb-box li{font-size:12px!important;}
+}
+</style>
 <div class="cb-mask" id="cbM-upd"><div class="cb-box">
-<button class="cb-close" onclick="cbClose()">×</button>
-<h2>更新说明 · 公开页</h2>
-<p>当前公开页为精简版，反应计算逻辑没有改动，主要补了上手引导和手机操作。</p>
-<h4>当前版本</h4>
+<button class="cb-close" onclick="cbAckUpd()" aria-label="关闭">×</button>
+<h2>更新纲要 · 1.0.2</h2>
+<p class="cb-lead">1.0.2：公开站恢复搜索框与四类筛选，补试剂量统计，试剂分类更清晰，搅拌棒、药匙归位，更新公告与打赏入口同步上线。</p>
 <ul>
-<li>公开页显示 49 种教材常见试剂、200 多条反应规则。</li>
-<li>已接回搜索框与四类筛选（试剂 / 器皿 / 工具 / 其他）。</li>
-<li>首屏空白时提供一键示例；手机可点选试剂再点容器，倒液可用滑杆调倾角。</li>
-<li>顶部「存档」可导出、导入实验存档；游客进度同时在本机留两份备份。</li>
+<li>公开站恢复搜索框与「试剂 / 器皿 / 工具 / 其他」四类筛选，搜索“硫酸铜”可直接命中。</li>
+<li>顶栏在「器皿」「反应」基础上补齐「试剂量」，随台面变化增量更新。</li>
+<li>试剂栏按酸、碱、盐溶液、金属、固体、气体、指示剂、其他分组，并标出每组数量。</li>
+<li>搅拌棒、药匙整理回工具架：只做取用与搅拌展示，不参与反应判定。</li>
+<li>进站自动弹出本更新纲要；顶栏保留「更新公告」「打赏支持」入口。</li>
 </ul>
-<h4>说明</h4>
-<ul>
-<li>登录、云存档、广场等功能只保留在完整站，公开页不带。</li>
-<li>页面版本号以左上角加载页和右上角显示为准，正式版本以后台双钥递增为准。</li>
-</ul>
+<p class="cb-note">点“知道了”后本次不再打扰；页面版本号保持 1.0.0。</p>
+<div class="cb-ackRow"><button class="cb-ack" type="button" onclick="cbAckUpd()">知道了</button></div>
+</div></div>
+<div class="cb-mask" id="cbM-tip"><div class="cb-box">
+<button class="cb-close" onclick="cbClose()" aria-label="关闭">×</button>
+<h2>打赏支持</h2>
+<p>这个站是自己课余做的，服务器和域名都是自费。觉得有用可以打赏一点，多少都行，不打赏也照常用。</p>
+<div class="cb-tipBox">
+<b>在线收款暂未开通</b>
+<span>收款主体与渠道确认前，这里不放收款码、不接收任何转账。先把这个站分享给需要的同学，就是最大的支持。</span>
+</div>
+<p class="cb-note">打赏完全自愿，不影响任何功能使用。</p>
 </div></div>
 <div class="cb-mask" id="cbM-save"><div class="cb-box">
 <button class="cb-close" onclick="cbClose()">×</button>
@@ -6631,15 +6756,25 @@ html[data-theme="light"] #emptyGuide .egBtns button span{color:#60746b}
   var hd=document.querySelector('header');
   if(hd && !document.querySelector('.cb-tools')){
     var box=document.createElement('div');box.className='cb-tools';
-    var b1=document.createElement('button');b1.className='cb-btn';b1.textContent='更新说明';b1.onclick=function(){cbOpen('upd')};
-    var b2=document.createElement('button');b2.className='cb-btn pri';b2.textContent='存档';b2.onclick=function(){cbOpen('save')};
-    box.appendChild(b1);box.appendChild(b2);
+    var b1=document.createElement('button');b1.className='cb-btn';b1.textContent='更新公告';b1.onclick=function(){cbOpen('upd')};
+    var bTip=document.createElement('button');bTip.className='cb-btn pri';bTip.textContent='打赏支持';bTip.onclick=function(){cbOpen('tip')};
+    var b2=document.createElement('button');b2.className='cb-btn';b2.textContent='存档';b2.onclick=function(){cbOpen('save')};
+    box.appendChild(b1);box.appendChild(bTip);box.appendChild(b2);
     var st=hd.querySelector('.stats');
-    if(st) hd.insertBefore(box,st); else hd.appendChild(box);
+    if(st) st.insertAdjacentElement('afterend',box); else hd.appendChild(box);
   }
-  document.querySelectorAll('.cb-mask').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)cbClose()})});
   window.cbOpen=function(k){var el=document.getElementById('cbM-'+k);if(el)el.classList.add('on')};
   window.cbClose=function(){document.querySelectorAll('.cb-mask').forEach(function(m){m.classList.remove('on')})};
+  window.cbAckUpd=function(){
+    try{ sessionStorage.setItem('cb_ack_102','1'); }catch(e){}
+    window.cbClose();
+  };
+  document.querySelectorAll('.cb-mask').forEach(function(m){
+    m.addEventListener('click',function(e){
+      if(e.target!==m) return;
+      if(m.id==='cbM-upd') window.cbAckUpd(); else window.cbClose();
+    });
+  });
   var ex=document.getElementById('cbExportBtn');
   if(ex) ex.onclick=function(){
     try{ var fn=exportSave(); var st=document.getElementById('cbSaveStatus'); if(st) st.textContent='已导出：'+fn; try{toast('存档已导出为文件')}catch(e){} }
@@ -6667,24 +6802,18 @@ html[data-theme="light"] #emptyGuide .egBtns button span{color:#60746b}
     document.getElementById('pcMore').onclick=function(){ if(state.pour) setPourTarget(state.pour.target+.15); };
     document.getElementById('pcStop').onclick=function(){ if(state.pour) stopPour(); };
   }
+  var seen=false;
+  try{ seen=sessionStorage.getItem('cb_ack_102')==='1'; }catch(e){}
+  if(!seen) setTimeout(function(){
+    var up=document.getElementById('cbM-upd');
+    if(up) up.classList.add('on');
+  },750);
 })();
 </script>
 
-<script id="cb-track">
-(function(){
-  try{ if(sessionStorage.getItem('cb.vis')) return; sessionStorage.setItem('cb.vis','1'); }catch(e){}
-  var U='https://yhegmrpzblolbhmnqdch.supabase.co';
-  var PUB='sb_publishable_OUg15CxMSFxbwrK3_IKFNA_JdNOZ8UJ';
-  var TOK='cbbuild-9f3a7e21';
-  function fallback(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ('00000000'+((h>>>0).toString(16))).slice(-8);}
-  function digest(s){
-    try{ if(window.crypto&&crypto.subtle&&window.TextEncoder){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){var a=new Uint8Array(b),o='';for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}); } }catch(e){}
-    return Promise.resolve(fallback(s));
-  }
-  function send(ip){ if(!ip) return; digest(String(ip)+'|cb2026').then(function(h){ fetch(U+'/rest/v1/builds',{method:'POST',keepalive:true,headers:{'apikey':PUB,'Authorization':'Bearer '+PUB,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({ver:'visit',token:TOK,body:h})}).catch(function(){}); }); }
-  fetch('https://api.ipify.org?format=json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){send(j&&j.ip);}).catch(function(){ fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){send(j&&j.ip);}).catch(function(){}); });
-})();
-</script>
+<!-- 访客统计上报已按《长风实验室统一研发规范》§6 安全要求移除（2026-12-22）。
+     现状态：统计暂停，页面无任何写库能力，不含任何服务端凭证。
+     恢复方式：待服务端统计接口立项后，改为上报到自有服务端接口，前端只发匿名事件，不留任何凭证。 -->
 
 
 <div id="cbWm" aria-hidden="true">CHEM BENCH · 长风正当时制作</div>
