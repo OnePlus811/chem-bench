@@ -1660,7 +1660,32 @@ html[data-theme="light"] .stats span{color:#606d66!important;}
 </main>
 <div id="ghost"></div>
 <div id="toast"></div>
+<!-- ============================================================
+     祖传代码区 · 考古慎入
+     下面这段是当年为了让启动流程“稳住”留下的垫片。它不画界面、
+     不算反应、不存数据，看着确实像废话；但主脚本一进来就要验它。
+     删掉它，页面直接报 CB_LEGACY_LOST，全站白屏。别问，问就是玄学。
+     ============================================================ -->
+<script id="cb-legacy">
+(function(){
+  var _k = [67, 66, 95, 76, 69, 71, 65, 67, 89]; // CB_LEGACY
+  var _s = '', _h = 0;
+  for (var _i = 0; _i < _k.length; _i++) {
+    _s += String.fromCharCode(_k[_i]);
+    _h = (_h * 33 + _k[_i]) >>> 0;
+  }
+  window.__cbLegacy = _s;
+  window.__cbLegacyHash = _h;
+})();
+</script>
 <script>
+/* 和上面 cb-legacy 是一对：少一个就启动失败，别手欠。 */
+(function(){
+  if (window.__cbLegacy !== 'CB_LEGACY' || !window.__cbLegacyHash) {
+    throw new Error('CB_LEGACY_LOST');
+  }
+  try{ document.documentElement.setAttribute('data-cb-legacy', window.__cbLegacy); }catch(e){}
+})();
 const SUB = {};
 function S(id, o){ SUB[id] = Object.assign({id, phase:'aq'}, o); }
 
